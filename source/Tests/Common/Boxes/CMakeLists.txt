@@ -1,0 +1,6 @@
+add_jplm_test(BoxTests box_tests BoxTests.cpp "gtest_main;jplm_part1_common")
+add_jplm_test(BoxDataHolderTests boxdataholder_tests BoxDataHolderTests.cpp "gtest_main;jplm_part1_common;")
+add_jplm_test(LBoxTests lbox_tests LBoxTests.cpp "gtest_main;jplm_part1_common")
+add_jplm_test(TBoxTests tbox_tests TBoxTests.cpp "gtest_main;jplm_part1_common")
+add_jplm_test(XLBoxTests xlbox_tests XLBoxTests.cpp "gtest_main;jplm_part1_common")
+add_jplm_test(DBoxTests dbox_tests DBoxTests.cpp "gtest_main;jplm_part1_common")

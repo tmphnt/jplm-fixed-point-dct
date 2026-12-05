@@ -1,0 +1,106 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+
+stages:
+  - configure
+  - build-and-document
+  - test-and-coverage
+
+default:
+  image: registry.gitlab.com/wg1/jpeg-pleno-refsw:v2.0
+
+configure-build:
+  stage: configure
+  script:
+    - mkdir build
+    - cd build
+    - cmake -DCMAKE_BUILD_TYPE=Release -DBUILD_DOC=ON -DBUILD_TESTS=OFF ..
+  artifacts:
+    paths:
+      - build/
+    expire_in: 20 minutes
+
+configure-coverage:
+  stage: configure
+  script:
+    - mkdir build-coverage
+    - cd build-coverage
+    - cmake -DCMAKE_BUILD_TYPE=Coverage -DBUILD_DOC=OFF -DBUILD_TESTS=ON ..
+  artifacts:
+    paths:
+      - build-coverage/
+    expire_in: 20 minutes
+
+build:
+  stage: build-and-document
+  needs:
+    - job: configure-build
+      artifacts: true
+  script:
+    - cd build
+    - cmake --build . --parallel $(nproc)
+  artifacts:
+    paths:
+      - bin/*
+    expire_in: 20 minutes
+
+document:
+  stage: build-and-document
+  needs:
+    - job: configure-build
+      artifacts: true
+  script:
+    - cd build
+    - rm -f jplmVenv/bin/jplm_requirements_installed
+    - cmake --build . --target json_documentation
+    - cmake --build . --target doxygen
+  artifacts:
+    paths:
+      - doc/*
+    expire_in: 20 minutes
+
+build-for-test-and-coverage:
+  stage: build-and-document
+  needs:
+    - job: configure-coverage
+      artifacts: true
+  script:
+    - cd build-coverage
+    - cmake --build . --parallel $(nproc)
+  artifacts:
+    paths:
+      - build-coverage/
+      - bin-debug/
+    expire_in: 20 minutes
+
+test:
+  stage: test-and-coverage
+  needs:
+    - job: build-for-test-and-coverage
+      artifacts: true
+  script:
+    - cd build-coverage
+    - ctest --output-junit result.xml
+  artifacts:
+    when: always
+    paths:
+      - build-coverage/result.xml
+    reports:
+      junit: build-coverage/result.xml
+
+coverage:
+  stage: test-and-coverage
+  needs:
+    - job: build-for-test-and-coverage
+      artifacts: true
+  script:
+    - cd build-coverage
+    - cmake --build . --target test_coverage
+  coverage: '/^lines:\s+(\d+\.\d+)%/'
+  artifacts:
+    paths:
+      - build/coverage_reports/*
+      - coverage.xml

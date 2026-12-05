@@ -1,0 +1,75 @@
+/* The copyright in this software is being made available under the BSD
+ * License, included below. This software may be subject to other third party
+ * and contributor rights, including patent rights, and no such rights are
+ * granted under this license.
+ *
+ * Copyright (c) 2010-2019, ITU/ISO/IEC
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ *  * Redistributions of source code must retain the above copyright notice,
+ *    this list of conditions and the following disclaimer.
+ *  * Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *  * Neither the name of the ITU/ISO/IEC nor the names of its contributors may
+ *    be used to endorse or promote products derived from this software without
+ *    specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ * ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS
+ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
+ * THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+/** \file     Markers.h
+ *  \brief    
+ *  \details  
+ *  \author   Ismael Seidel <i.seidel@samsung.com>
+ *  \date     2019-10-15
+ */
+
+#ifndef JPLM_LIB_PART2_COMMON_TRANSFORMMODE_MARKERS_H__
+#define JPLM_LIB_PART2_COMMON_TRANSFORMMODE_MARKERS_H__
+
+#include <cstddef>  //std::byte
+#include <cstdint>
+#include <type_traits>  //std::underlying_type_t
+#include <vector>
+#include "magic_enum.hpp"
+
+
+enum class Marker : uint16_t {
+  SOC = 0xFFA0,  //!< Start of Codestream
+  LFC = 0xFFA1,  //!< Light Field Configuration
+  SCC = 0xFFA2,  //!< Colour Component Scaling
+  PNT = 0xFFA3,  //!< Codestream Pointer Set
+  SOB = 0xFFA4,  //!< Start of Block
+  EOC = 0xFFD9,  //!< End of Codestream
+};
+
+
+template <>
+struct magic_enum::customize::enum_range<Marker> {
+  static constexpr int min = 0xFFA0;
+  static constexpr int max = 0xFFD9;
+  // (max - min) must be less than UINT16_MAX.
+};
+
+
+namespace Markers {
+std::vector<std::byte> get_bytes(Marker marker);
+bool is_a_known_marker(Marker marker);
+}  // namespace Markers
+
+
+#endif /* end of include guard: JPLM_LIB_PART2_COMMON_TRANSFORMMODE_MARKERS_H__ */

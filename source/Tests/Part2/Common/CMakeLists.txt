@@ -1,0 +1,14 @@
+add_jplm_test(ViewTests view_tests ViewTests.cpp "gtest_main;jplm_part2_decoder;jplm_decoder;jplm_common_boxes_generic;jplm_utils_image")
+add_jplm_test(ViewFromPGXFileTests view_from_pgx_file_tests ViewFromPGXFileTests.cpp "gtest_main;jplm_part2_common;jplm_common_boxes_generic;jplm_utils_image")
+add_jplm_test(LightfieldCoordinateTests lightfield_coordinate_tests LightfieldCoordinateTests.cpp "gtest_main;jplm_part2_common;jplm_common_boxes_generic;jplm_utils_image")
+add_jplm_test(LightfieldDimensionTests lightfield_dimension_tests LightfieldDimensionTests.cpp "gtest_main;jplm_part2_common;jplm_common_boxes_generic;jplm_utils_image")
+add_jplm_test(LightfieldTests lightfield_tests LightfieldTests.cpp "gtest_main;jplm_part2_common;jplm_common_boxes_generic;jplm_utils_image")
+add_jplm_test(LightfieldIOConfigurationTests lightfield_io_configuration_tests LightfieldIOConfigurationTests.cpp "gtest_main;jplm_part2_common;jplm_common_boxes_generic;jplm_utils_image")
+add_jplm_test(LightfieldFromFileTests lightfield_from_file_tests LightfieldFromFileTests.cpp "gtest_main;jplm_part2_common;jplm_common_boxes_generic;jplm_utils_image")
+add_jplm_test(PPM3CharViewToFilenameTranslatorTests ppm3_char_view_to_filename_translator_tests PPM3CharViewToFilenameTranslatorTests.cpp "gtest_main;jplm_part2_common;jplm_common_boxes_generic;jplm_utils_image")
+add_jplm_test(PGX3CharViewToFilenameTranslatorTests pgx3_char_view_to_filename_translator_tests PGX3CharViewToFilenameTranslatorTests.cpp "gtest_main;jplm_part2_common;jplm_common_boxes_generic;jplm_utils_image")
+
+add_jplm_test(JPLFileTests
+              jpl_file_part2_common_box_tests
+              JPLFileTests.cpp
+              "gtest_main;jplm_part2_common;jplm_common_boxes_generic;jplm_utils_image;jplm_common;jplm_part1_common_boxes;jplm_part2_common_boxes;jplm_common_boxes_decoder")

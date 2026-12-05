@@ -1,0 +1,3 @@
+file(GLOB UTIL_RUN_TIME_STATISTICS_SOURCES "*.cpp")
+
+add_library(jplm_utils_stats ${UTIL_RUN_TIME_STATISTICS_SOURCES})

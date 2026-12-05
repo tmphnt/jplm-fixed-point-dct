@@ -1,0 +1,4 @@
+add_jplm_test(JPLM4DTransformModeLightFieldEncoderTests
+              jplm_4d_transform_mode_light_field_encoder_tests
+              JPLM4DTransformModeLightFieldEncoderTests.cpp
+              "gtest_main;jplm_part1_common;jplm_part2_encoder;jplm_part2_common;jplm_utils_image;jplm_common")

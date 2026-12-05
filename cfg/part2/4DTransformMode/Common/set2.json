@@ -1,0 +1,34 @@
+{
+  "part": "2",
+  "type": "0",
+  "enum-cs": "YCbCr_1",
+  "border_policy": "1",
+  "number-of-colour-channels": 3,
+  "view_height": 1080,
+  "view_width": 1920,
+  "number_of_rows": 11,
+  "number_of_columns": 33,
+  "use_xml_box": false,
+  "transform_size": {
+    "maximum": {
+      "intra-view": {
+        "vertical": 36,
+        "horizontal": 32
+      },
+      "inter-view": {
+        "vertical": 11,
+        "horizontal": 33
+      }
+    },
+    "minimum": {
+      "intra-view": {
+        "vertical": 4,
+        "horizontal": 4
+      },
+      "inter-view": {
+        "vertical": 11,
+        "horizontal": 33
+      }
+    }
+  }  
+}

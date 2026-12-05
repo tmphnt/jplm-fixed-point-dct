@@ -1,0 +1,155 @@
+%!TEX jobname = ctc_data
+%!TEX output_directory = ./output/
+
+% @Author: Ismael Seidel
+% @Date:   2020-02-05
+% @Last Modified by:   Ismael Seidel
+% @Last Modified time: 2024-04-08 17:14:30
+
+
+\documentclass[a4paper,landscape]{article}
+\usepackage{pgf,tikz}
+\usepackage{verbatim}
+\usepackage[active,tightpage]{preview}
+\PreviewEnvironment{tikzpicture}
+\setlength\PreviewBorder{0pt}%
+\usetikzlibrary{calc,arrows,fit, positioning, arrows.meta, fit}
+\usetikzlibrary{shapes.gates.logic.US,shapes.geometric,quotes}
+
+\usepackage{pgf}
+\usepackage{tikz}
+\usetikzlibrary{backgrounds, shapes,decorations,fit,matrix,chains,scopes,positioning,arrows,automata,spy, shapes.callouts, patterns,calc,decorations.pathreplacing,decorations.markings, shadows}
+% \usepgflibrary{shapes.callouts}
+\usetikzlibrary{shapes.callouts}
+\usetikzlibrary{decorations.text}
+% \usepgflibrary{decorations.markings,fadings,shadings}
+% \usepackage{verbatim}
+\usetikzlibrary{arrows.meta}
+\usetikzlibrary{shapes.gates.logic.US,shapes.geometric,quotes}
+\usetikzlibrary{patterns}
+\usetikzlibrary{fpu}
+
+
+\usepackage{amsmath}
+\usepackage{color}
+\usepackage{ifthen}
+
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,          % false: boxed links; true: colored links
+    linkcolor=black,           % color of internal links
+    citecolor=black,           % color of links to bibliography
+}
+\begin{document}
+
+\input{styles}
+
+\begin{tikzpicture}
+  \tikzstyle{box} = [minimum height=2cm, text width=2.5cm, align=center, draw, inner ysep = 4mm, fill=white]
+  \tikzstyle{file} = [draw,trapezium,trapezium left angle=70,trapezium right angle=-70,minimum height=1cm, fill=white]
+  \tikzstyle{database} = [
+      cylinder,
+      cylinder uses custom fill,
+      cylinder body fill=yellow!50,
+      cylinder end fill=yellow!50,
+      shape border rotate=90,
+      aspect=0.25,
+      draw]
+    \tikzstyle{l} = [myArrow, line width=.65mm]
+    \tikzstyle{lw} = [l, line width=.75mm, white]
+    \tikzstyle{io} = [myArrow, line width=.5mm, dashed, gray]
+
+    \node[box] (downloadZip){Download zip};
+    \node[circle, fill=black, minimum width=6.5mm, minimum height=6.5mm, inner sep=0, below=of downloadZip, circular glow={fill=white, shadow scale=1.15}] (begin) {};
+    \node[anchor=north] (beginLbl) at (begin.south) {begin};
+    \node[box, right=of downloadZip] (unzip) {Unzip PPMs};
+    \node[database, below=of unzip] (ppms) {PPM dataset};
+    
+    \node[decision, right=of unzip] (set2D) {is Set 2?};
+    \node[decision, right=of set2D] (lensletD) {is lenslet?};
+
+
+    \node[box, right=of lensletD] (toPGX) {Convert PPM to PGX};
+    \node[database, above=of toPGX] (pgx) {PGX dataset};
+
+
+    \node[box, right=of toPGX] (jplm) {Run JPLM encoder};
+    \node[box, below=2.5cm of lensletD] (lensletAd) {Adjust for lenslet};
+    \node[box, below=2.5cm of set2D] (set2Ad) {Adjust for set 2};
+    \node[database, below=of lensletAd] (lenslet) {PPM dataset};
+    \node[database, below=of set2Ad] (set2) {PPM dataset};
+
+    \node [file, right=of jplm] (jpl) {.jpl};
+    \node [file, above=of downloadZip] (zip) {.zip};
+    \node [file, text width=5mm] (set2cfg) at (set2Ad -| ppms) {json\\cfg};
+
+    \node [file, text width=7mm, yshift=15mm] (jplmCfg) at ($(jplm.north west)!.75!(jplm.north east)$) {json\\cfgs};
+
+
+    \node[circle, fill=black, minimum width=6.5mm, minimum height=6.5mm, inner sep=0, below=of jplm, circular glow={fill=white, shadow scale=1.15}] (end) {};
+    \node[anchor=north] (endLbl) at (end.south) {end};
+
+
+    \draw[io] (downloadZip) -- node[right]{\scriptsize out} (zip);
+    \draw[io] (unzip) -- node[right]{\scriptsize out} (ppms);
+    \draw[io] (toPGX) -- node[right]{\scriptsize out} (pgx);
+    \draw[io] (lensletAd) -- node[right]{\scriptsize out} (lenslet);
+    \draw[io] (set2Ad) -- node[right]{\scriptsize out} (set2);
+    \draw[io] (jplm) -- node[below]{\scriptsize out} (jpl);
+
+
+    \draw[io] (zip) -| node[right]{\scriptsize in} (unzip);
+    \draw[io] (ppms) -| node[above]{\scriptsize in} ($(lensletAd.north west)!.25!(lensletAd.north east)$);
+    \draw[io] (ppms) -| node[above]{\scriptsize in} ($(set2Ad.north west)!.25!(set2Ad.north east)$);
+    \draw[io] (set2cfg) -- node[above]{\scriptsize in} (set2Ad);
+    % \draw[io] (toPGX) -| node[right]{\scriptsize in} (toPGX);
+    \draw[io] (jplmCfg) -- node[right]{\scriptsize in} (jplmCfg |- jplm.north);
+    \draw[io] (pgx) -| node[right]{\scriptsize in} ($(jplm.north west)!.25!(jplm.north east)$);
+
+
+    \draw[lw] (begin) -- (downloadZip);%testing this as a way to deal with gitlab dark theme
+    \draw[lw] (downloadZip) -- (unzip);
+    \draw[lw] (unzip) -- (set2D);
+    \draw[lw] (set2D) -- node[right, pos=.1, white]{\textbf{Y}} (set2Ad);
+    \draw[lw] (set2D) -- node[above, pos=.1, white]{\textbf{N}} (lensletD);
+    \draw[lw] (lensletD) -- node[right, pos=.1, white]{\textbf{Y}} (lensletAd);
+    \draw[lw] (lensletD) -- node[above, pos=.1, white]{\textbf{N}} (toPGX);
+    \draw[lw] (toPGX) -- (jplm);
+    \draw[lw] (jplm) -- (end);
+
+    \draw[l] (begin) -- (downloadZip);
+    \draw[l] (downloadZip) -- (unzip);
+    \draw[l] (unzip) -- (set2D);
+    \draw[l] (set2D) -- node[right, pos=.1]{\textbf{Y}} (set2Ad);
+    \draw[l] (set2D) -- node[above, pos=.1]{\textbf{N}} (lensletD);
+    \draw[l] (lensletD) -- node[right, pos=.1]{\textbf{Y}} (lensletAd);
+    \draw[l] (lensletD) -- node[above, pos=.1]{\textbf{N}} (toPGX);
+    \draw[l] (toPGX) -- (jplm);
+    \draw[l] (jplm) -- (end);
+
+
+
+    \node[circle, fill=black, minimum width=2.5mm, minimum height=2.5mm, inner sep=0mm, yshift=-8mm, circular glow={fill=white, shadow scale=1.15}] (midDot) at (set2Ad -| toPGX) {};
+    \node[circle, fill=black, minimum width=2.5mm, minimum height=2.5mm, inner sep=0mm, xshift=8mm, yshift=4mm, circular glow={fill=white, shadow scale=1.15}] (rightDot) at (midDot) {};
+    \node[circle, fill=black, minimum width=2.5mm, minimum height=2.5mm, inner sep=0mm, xshift=-8mm, yshift=4mm, circular glow={fill=white, shadow scale=1.15}] (leftDot) at (midDot) {};
+
+
+    \draw[<->, >=latex', dashed, ultra thick, blue, bend right=45] (leftDot) to (rightDot);
+
+    \node[circle, fill=black, minimum width=2.5mm, minimum height=2.5mm, inner sep=0mm, yshift=5mm, circular glow={fill=white, shadow scale=1.15}] (decidedDot) at (set2Ad -| toPGX) {};
+
+
+    \draw[io] (decidedDot) -- node[right]{\scriptsize in} (toPGX);
+
+
+    \draw[io] (ppms) -| ($(leftDot)!.5!(lensletAd.east)$) |- (leftDot);
+    \draw[io] (lenslet) -| (midDot);
+    \draw[io] (set2) -- ++(0,-1) -| (rightDot);
+
+
+    \draw[io] (leftDot) -- (decidedDot);
+
+  \end{tikzpicture}
+
+\end{document}

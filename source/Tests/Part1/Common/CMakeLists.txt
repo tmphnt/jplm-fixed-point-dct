@@ -1,0 +1,4 @@
+add_jplm_test(JPLFileTests
+              jpl_file_tests
+              JPLFileTests.cpp
+              "gtest_main;jplm_part1_common;")
