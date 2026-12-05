@@ -60,6 +60,7 @@ class TransformPartition {
   const double lambda;
   const double scaled_lambda;
   const double scaling_factor_for_colour_component;
+  const int fixed_point_fractional_bits;
 
   std::vector<PartitionFlag> partition_code;
 
@@ -190,7 +191,8 @@ public:
     base_case_partitioner({LightfieldCoordinate<int>{0, 0, 0, 0}, block_size, minimum_transform_lengths}),
     lambda(configuration.get_lambda()),
     scaled_lambda(lambda * configuration.get_maximal_transform_dimension().get_number_of_pixels_per_lightfield()),
-    scaling_factor_for_colour_component(scaling_factor_for_colour_component) {
+    scaling_factor_for_colour_component(scaling_factor_for_colour_component),
+    fixed_point_fractional_bits(configuration.get_fixed_point_fractional_bits()) {
   }
 
 

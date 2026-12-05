@@ -95,6 +95,7 @@ class JPLMEncoderConfigurationLightField4DTransformMode
 
   BorderBlocksPolicy border_policy = BorderBlocksPolicy::truncate;
   bool composite_padding = false;
+  int fixed_point_fractional_bits = 0;  // 0 = floating-point DCT
 
   double transform_scale_t = 1.0;
   double transform_scale_s = 1.0;
@@ -162,6 +163,8 @@ class JPLMEncoderConfigurationLightField4DTransformMode
   BorderBlocksPolicy get_border_blocks_policy();
 
   bool get_composite_padding() const noexcept;
+
+  int get_fixed_point_fractional_bits() const noexcept;
 
 
   bool show_error_estimate() const noexcept;

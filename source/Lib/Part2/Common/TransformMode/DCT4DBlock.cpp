@@ -39,9 +39,13 @@
  */
 
 #include "DCT4DBlock.h"
+#include <array>
+#include <stdexcept>
+#include "FixedPointDCT4D.h"
 
 
-DCT4DBlock::DCT4DBlock(const Block4D& block, double scaling_factor) : Transformed4DBlock(block) {
+DCT4DBlock::DCT4DBlock(const Block4D& block, double scaling_factor, int fixed_point_fractional_bits)
+    : Transformed4DBlock(block) {
   DCT4DCoefficientsManager& manager(
       DCT4DCoefficientsManager::get_instance(true));
   
@@ -70,6 +74,21 @@ DCT4DBlock::DCT4DBlock(const Block4D& block, double scaling_factor) : Transforme
                 std::get<3>(weights) * std::get<3>(weights);
 
   this->mult = gain * static_cast<double>(n);
+
+  // fixed-point DCT (only in the encoder, when the option fixed_point_fractional_bits is bigger than 0)
+  if (fixed_point_fractional_bits > 0) {
+    // the fixed-point DCT does not use the scaling factor of the colour component,
+    // so it only works when it is 1 (the default, which is what the CTC uses)
+    if (scaling_factor != 1.0) {
+      throw std::runtime_error("Fixed-point DCT: needs scaling factor 1 for the colour component");
+    }
+    std::array<std::size_t, 4> block_lengths = {length.get_t(), length.get_s(), length.get_v(), length.get_u()};
+    std::array<double, 4> block_weights = {
+        std::get<0>(weights), std::get<1>(weights), std::get<2>(weights), std::get<3>(weights)};
+    this->mPixelData =
+        FixedPointDCT4D::forward(block.mPixelData, block_lengths, block_weights, fixed_point_fractional_bits);
+    return;
+  }
 
   do_4d_transform(block.mPixelData, 1.0/scaling_factor, true, coefficients, weights);
 }

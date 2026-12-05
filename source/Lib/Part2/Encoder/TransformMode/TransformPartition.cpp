@@ -95,7 +95,7 @@ RDCostResult TransformPartition::rd_optimize_transform(const Block4D &input_bloc
   //copy the input_block to block_0 and apply transform
   auto block_0 = Block4D(input_block, partitioner.get_lenghts(), partitioner.get_position());
 
-  auto dctblock = DCT4DBlock(block_0, scaling_factor_for_colour_component);
+  auto dctblock = DCT4DBlock(block_0, scaling_factor_for_colour_component, fixed_point_fractional_bits);
   auto error_scaling_factor = scaling_factor_for_colour_component * scaling_factor_for_colour_component * dctblock.get_coefficients_mult();
   
   // dctblock.swap_data_with_block(block_0);

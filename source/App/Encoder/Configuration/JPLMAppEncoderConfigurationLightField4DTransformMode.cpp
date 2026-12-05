@@ -41,6 +41,7 @@
 
 
 #include "App/Encoder/Configuration/JPLMAppEncoderConfigurationLightField4DTransformMode.h"
+#include "Lib/Part2/Common/TransformMode/FixedPointDCT4D.h"
 
 
 void JPLMAppEncoderConfigurationLightField4DTransformMode::add_options() {
@@ -278,6 +279,26 @@ void JPLMAppEncoderConfigurationLightField4DTransformMode::add_options() {
       },
       this->current_hierarchy_level,
       {[this]() -> std::string { return "truncate"; }}});
+
+
+  this->add_cli_json_option({"--fixed_point_fractional_bits", "-fpf",
+      "Fractional bits of the fixed-point forward 4D DCT, 1 to 18 (0 = floating point, the default). "
+      "Works with any block size. The decoder is not affected.",
+      [this](const nlohmann::json &conf) -> std::optional<std::string> {
+        if (conf.contains("fixed_point_fractional_bits")) {
+          return std::to_string(conf["fixed_point_fractional_bits"].get<int>());
+        }
+        return std::nullopt;
+      },
+      [this](std::string arg) {
+        const int f = std::stoi(arg);
+        if (f < 0 || f > FixedPointDCT4D::max_fractional_bits) {
+          throw std::invalid_argument("--fixed_point_fractional_bits must be in [0, 18]");
+        }
+        this->fixed_point_fractional_bits = f;
+      },
+      this->current_hierarchy_level,
+      {[this]() -> std::string { return "0"; }}});
 
 
   this->add_cli_json_option({"--padding_computation", "-pc",

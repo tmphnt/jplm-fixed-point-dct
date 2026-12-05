@@ -50,7 +50,8 @@ class DCT4DBlock : public Transformed4DBlock {
   double mult = 1.0;
 
  public:
-  DCT4DBlock(const Block4D& block, double scaling_factor);
+  // fixed_point_fractional_bits > 0: fixed-point forward DCT (FixedPointDCT4D)
+  DCT4DBlock(const Block4D& block, double scaling_factor, int fixed_point_fractional_bits = 0);
 
   DCT4DBlock(Block4D&& source) : Transformed4DBlock(std::move(source)){};
 

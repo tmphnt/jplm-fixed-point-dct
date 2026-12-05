@@ -181,6 +181,11 @@ bool JPLMEncoderConfigurationLightField4DTransformMode::get_composite_padding() 
 }
 
 
+int JPLMEncoderConfigurationLightField4DTransformMode::get_fixed_point_fractional_bits() const noexcept {
+  return fixed_point_fractional_bits;
+}
+
+
 void JPLMEncoderConfigurationLightField4DTransformMode::init_transform_size() {
   IntraView transform_size_maximum_intra_view{
       get_maximal_transform_size_intra_view_vertical(),

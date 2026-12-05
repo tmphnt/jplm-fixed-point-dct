@@ -1,3 +1,108 @@
+# Fixed-point 4D DCT in the JPLM
+
+Final project of INE410141 Video Coding (UFSC), by Tom Pereira Hunt.
+
+This repository is a copy of the JPLM, the reference software of JPEG Pleno, with one change:
+the encoder can compute the 4D DCT of the 4D Transform Mode (Part 2) in **fixed point**, instead of floating point.
+The number of fractional bits, F, is chosen in the configuration of the encoder.
+The decoder was not changed, so the `.jpl` files it generates are still read by the standard decoder.
+
+The project compares this DCT with the original one, using a single block size of 8×8×8×8 and also the variable block sizes of the CTC.
+The results are in the report.
+
+## Quick start
+
+You only need **Docker** and **Python 3.9 or newer**.
+Everything else (the LFC toolkit, the compilers, the JPLM build and the light fields) is handled by `videocoding/run.py`, inside Docker.
+
+```sh
+git clone https://github.com/tmphnt/jplm-fixed-point-dct.git
+cd jplm-fixed-point-dct
+
+# 1. Only once: build the Docker image (takes a few minutes)
+python3 videocoding/run.py setup
+
+# 2. Run one comparison, for example the 8x8x8x8 block (B) against the CTC (A) on Bikes
+python3 videocoding/run.py stage2 --lf Bikes
+```
+
+The second command downloads Bikes, builds the JPLM, encodes and decodes Bikes at the 5 rates of the CTC with A and B,
+and prints the rate, the PSNR-YUV and the BD-rate of each one.
+The plots and tables are saved in `videocoding/work/ce/results/stage2/`.
+The other comparisons are in the next sections, and `python3 videocoding/run.py --help` shows all the options.
+
+## What was changed
+
+| File | What it does |
+|---|---|
+| `source/Lib/Part2/Common/TransformMode/FixedPointDCT4D.{h,cpp}` | The fixed-point 4D DCT (new file) |
+| `source/Lib/Part2/Common/TransformMode/DCT4DBlock.cpp` | Uses the fixed-point DCT when F > 0 |
+| `source/App/Encoder/Configuration/JPLMAppEncoderConfigurationLightField4DTransformMode.cpp` | The new encoder option, `fixed_point_fractional_bits` |
+| `source/Lib/Part2/Encoder/TransformMode/` (configuration and `TransformPartition`) | Take F from the configuration to the DCT |
+| `videocoding/` | Script that runs the experiments of the report (`run.py`), helper scripts and the LFC toolkit |
+
+## All the experiments of the report
+
+After `setup` (see [Quick start](#quick-start)), each comparison of the report is one command.
+Each light field needs about 10 GB of free space.
+
+```sh
+python3 videocoding/run.py setup                        # only once: creates the Docker image
+
+python3 videocoding/run.py stage1 --lf Bikes            # 8x8x8x8 block vs. CTC, on the crop of 8x8 views
+python3 videocoding/run.py stage2 --lf Bikes            # 8x8x8x8 block vs. CTC, on the full light field
+python3 videocoding/run.py stage3 --lf Bikes --F 3 5 8  # fixed point with the 8x8x8x8 block, B(F) vs. B
+python3 videocoding/run.py stage4 --lf Bikes --F 3 5 8  # fixed point with the CTC blocks, A(F) vs. A
+```
+
+In stages 3 and 4, `--crop` does the same on the crop of 8×8 views.
+The light fields used in the report are `Bikes`, `greek` and `sideboard`.
+Each stage prints the rate, the PSNR-YUV and the BD-rate, and saves the plots and tables in `videocoding/work/ce/results/<stage>/`.
+
+**Note:** `run.py` tests the **committed** code of the current branch (it clones this repository). Uncommitted changes are not included.
+
+More details (what each stage does, the configurations A, B, B(F) and A(F), where everything is) are in [`videocoding/README.md`](videocoding/README.md).
+
+## Using the encoder directly, without the toolkit
+
+Build it like the normal JPLM (you need CMake 3.10+ and a C++17 compiler):
+
+```sh
+mkdir build && cd build
+cmake .. -DCMAKE_BUILD_TYPE=Release
+make -j8
+```
+
+The programs are in `bin/`. To use the fixed-point DCT, put the number of fractional bits in the JSON configuration of the encoder:
+
+```json
+"fixed_point_fractional_bits": 8
+```
+
+or pass it on the command line: `--fixed_point_fractional_bits 8`. It goes from 1 to 18. With 0, the default, the encoder uses the original floating-point DCT.
+
+Example with Bikes, 8×8×8×8 blocks and F = 8 (running from inside `build/`):
+
+```sh
+../bin/jpl-encoder-bin --config ../videocoding/example/Bikes_015_block8.json \
+    --input <PGX folder of Bikes> --output bikes.jpl --fixed_point_fractional_bits 8
+mkdir bikes_decoded      # the decoder needs the folder to exist
+../bin/jpl-decoder-bin --input bikes.jpl --output bikes_decoded
+```
+
+- `videocoding/example/Bikes_015_block8.json` is the configuration B of Bikes at 0.015 bpp: the one of the CTC, with 8×8×8×8 blocks and padding (`border_policy` 0).
+  `run.py` generates these files for all light fields and rates, in `videocoding/work/ce/jplm-cfg/`.
+- The input is the light field in PGX (folders `0`, `1` and `2`, for Y, Cb and Cr).
+  After running any stage of `run.py`, it is in `videocoding/work/ce/RAW/lightfields/PGX/<light field>`.
+
+## Credits
+
+- **JPLM** (JPEG Pleno Reference Software, ISO/IEC JTC 1/SC 29/WG 1), version v3.0.0-m112. Its original README is right below.
+- **Padding fix:** the patch `jplm_tcc.patch`, by Fillipi M. C. de Souza (repository `fillipimangrich/tcc-files`), applied without changes.
+- **LFC toolkit** (`videocoding/lfc-toolkit/`): copy of [jpeg-pleno-ctc-tools](https://gitlab.com/eclufsc/light-field-coding/jpeg-pleno-ctc-tools), commit `22fe9ba`, with a change to run on ARM processors (Apple Silicon).
+
+---
+
 JPEG PLeno Model (JPLM)
 ===
 
