@@ -1,0 +1,245 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Codecs",
+  "type": "object",
+  "description": "Schema for describing codec configurations. The codecs wrapper modules (Python files) must have access to the CodecWrapper class declared in src/codecwrappers/codec_wrapper.py",
+  "properties": {
+    "ctc-codecs-declaration": {
+      "type": "object",
+      "description": "Dictionary of codec configurations. Each key is a codec name used to reference it in the main configuration file.",
+      "additionalProperties": {
+        "$ref": "#/definitions/codecProperties"
+      }
+    }
+  },
+  "required": [
+    "ctc-codecs-declaration"
+  ],
+  "definitions": {
+    "codecProperties": {
+      "type": "object",
+      "properties": {
+        "wrapper_file": {
+          "type": "string",
+          "description": "Filename of the wrapper module, without the .py extension. The wrapper module is responsible for calling the encoder and decoder binaries.",
+          "examples": [
+            "jplm_wrapper",
+            "x265_wrapper"
+          ]
+        },
+        "wrapper_name": {
+          "type": "string",
+          "description": "Class name of the wrapper inside the wrapper module.",
+          "examples": [
+            "JPLMWrapper",
+            "x265Wrapper"
+          ]
+        },
+        "repository": {
+          "type": "string",
+          "description": "URL of the codec git remote repository. Can be either HTTPS or SSH.",
+          "examples": [
+            "https://gitlab.com/wg1/jpeg-pleno-refsw.git",
+            "https://bitbucket.org/multicoreware/x265_git.git"
+          ]
+        },
+        "tag": {
+          "type": "string",
+          "description": "Git tag, branch, or commit hash to checkout after cloning.",
+          "examples": [
+            "v2.0.1-m110",
+            "4.0",
+            "master"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "description": "Local path where the codec will be cloned and built.",
+          "examples": [
+            "${base-path}/../temporary/jpeg-plm-private",
+            "${base-path}/../temporary/x265_git"
+          ]
+        },
+        "log": {
+          "type": "string",
+          "description": "Filename for the codec execution log (JSON format). Saved inside the 'results' directory.",
+          "examples": [
+            "execution_log_jplm.json",
+            "execution_log_x265_anchor.json"
+          ]
+        },
+        "clear_log": {
+          "type": "boolean",
+          "description": "If true, clears the codec log file before running.",
+          "default": false
+        },
+        "force_encoding": {
+          "type": "boolean",
+          "description": "If true, forces re-encoding even if encoded files already exist.",
+          "default": false
+        },
+        "force_building": {
+          "type": "boolean",
+          "description": "If true, forces rebuilding the codec binary even if it already exists.",
+          "default": false
+        },
+        "build_options": {
+          "type": "array",
+          "description": "CMake build options passed during codec compilation.",
+          "items": {
+            "type": "string"
+          },
+          "examples": [
+            [
+              "-DCMAKE_BUILD_TYPE=Release"
+            ],
+            [
+              "-DCMAKE_BUILD_TYPE=Release",
+              "-DHIGH_BIT_DEPTH=ON"
+            ]
+          ],
+          "default": []
+        },
+        "cmake_path": {
+          "type": "string",
+          "description": "Relative path (from 'path') to the directory containing CMakeLists.txt.",
+          "examples": [
+            "..",
+            "../source"
+          ]
+        },
+        "results": {
+          "type": "string",
+          "description": "Directory path where encoded and decoded results will be stored.",
+          "examples": [
+            "${base-path}/../temporary/results/jplm_results",
+            "${base-path}/../temporary/results/x265_anchor_results"
+          ]
+        },
+        "encoded_extension": {
+          "type": "string",
+          "description": "File extension for encoded bitstream files.",
+          "examples": [
+            "jpl",
+            "h265"
+          ]
+        },
+        "raw_type": {
+          "type": "string",
+          "description": "Raw format used as input for encoding and expected output of decoding.",
+          "examples": [
+            "pgx",
+            "yuv"
+          ]
+        },
+        "decoded_conversions": {
+          "type": "array",
+          "description": "List of formats to convert the decoded output into after decoding.",
+          "items": {
+            "type": "string"
+          },
+          "examples": [
+            [
+              "yuv",
+              "ppm"
+            ],
+            [
+              "pgx",
+              "ppm"
+            ]
+          ],
+          "default": []
+        },
+        "keep_decoded": {
+          "type": "array",
+          "description": "List of decoded formats to retain after conversion. Formats not listed may be deleted.",
+          "items": {
+            "type": "string"
+          },
+          "examples": [
+            [
+              "pgx"
+            ],
+            [
+              "yuv"
+            ],
+            [
+              "ppm"
+            ]
+          ]
+        },
+        "repetitions": {
+          "type": "integer",
+          "description": "Number of times encoding and decoding should be repeated for each LF/bitrate combination. Useful for averaging performance measurements.",
+          "default": 1,
+          "minimum": 1
+        },
+        "kwargs": {
+          "type": "object",
+          "description": "Additional wrapper-specific parameters passed directly to the codec wrapper.",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "object",
+              "array"
+            ]
+          },
+          "examples": [
+            {
+              "fps": 30,
+              "tune_metric": "psnr",
+              "bpp_to_actual_kbps_map_path": "${base-path}/../data/x265_target_kbps.json"
+            }
+          ]
+        },
+        "rd_preferences": {
+          "type": "object",
+          "description": "Visual preferences for this codec in rate-distortion plots.",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "Label for this codec in RD plots.",
+              "examples": [
+                "JPLM (v2.0.1)",
+                "x265"
+              ]
+            },
+            "color": {
+              "type": "string",
+              "description": "Line/marker color for this codec in RD plots.",
+              "examples": [
+                "blue",
+                "red",
+                "tab:orange"
+              ]
+            },
+            "marker": {
+              "type": "string",
+              "description": "Marker style for this codec in RD plots.",
+              "examples": [
+                "o",
+                "x",
+                "+",
+                "s"
+              ]
+            }
+          },
+          "required": [
+            "title"
+          ]
+        }
+      },
+      "required": [
+        "wrapper_file",
+        "wrapper_name",
+        "repository",
+        "path",
+        "encoded_extension",
+        "raw_type",
+        "rd_preferences"
+      ]
+    }
+  }
+}

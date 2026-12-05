@@ -1,0 +1,11 @@
+*.eot
+*.woff
+*.woff2
+*.ttf
+*.svg
+*.js
+*.png
+*.md
+build/
+source/api/
+schema_rst/

@@ -1,0 +1,1121 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Configuration",
+  "type": "object",
+  "description": "The configuration file will be used in all scripts of this repository.",
+  "definitions": {
+    "codecProperties": {
+      "type": "object",
+      "description": "Details about a given codec.",
+      "properties": {
+        "wrapper_file": {
+          "type": "string",
+          "description": "Name of the wrapper_file used for the codec.",
+          "examples": [
+            "jplm_wrapper",
+            "x265_wrapper"
+          ]
+        },
+        "wrapper_name": {
+          "type": "string",
+          "description": "Name of the wrapper used.",
+          "examples": [
+            "JPLMWrapper",
+            "x265Wrapper"
+          ]
+        },
+        "repository": {
+          "type": "string",
+          "description": "URI for the git repository if automatic download should be used.",
+          "examples": [
+            "git@gitlab.com:wg1/jpeg-plm.git"
+          ],
+          "default": ""
+        },
+        "tag": {
+          "type": "string",
+          "description": "The name of a git tag or branch to checkout after cloning the repository.",
+          "default": "master"
+        },
+        "path": {
+          "type": "string",
+          "description": "The path in which the codec files will be saved."
+        },
+        "inherit": {
+          "type": "string",
+          "description": "Name of another codec configuration from which to inherit properties. The inherited codec must be declared before this one.",
+          "examples": [
+            "jplm",
+            "parallel-jplm-1thread"
+          ]
+        },
+        "build_options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Flags to pass to cmake for configuring the build.",
+          "examples": [
+            [
+              "-DCMAKE_BUILD_TYPE=Release"
+            ]
+          ],
+          "default": []
+        },
+        "cmake_path": {
+          "type": "string",
+          "description": "Path to inform cmake where to find the CMakeLists.txt file. Relative to the path property.",
+          "examples": [
+            ".."
+          ]
+        },
+        "results": {
+          "type": "string",
+          "description": "Path in which the results will be saved. It includes the encoded and decoded files.",
+          "examples": [
+            "${ce-path}/results/jplm_results"
+          ]
+        },
+        "log": {
+          "type": "string",
+          "description": "Name of a log file (JSON format) generated after codec execution for all LFs and bitrates. Saved in the 'results' path.",
+          "default": "log.json",
+          "examples": [
+            "execution_log_jplm.json"
+          ]
+        },
+        "encoded_extension": {
+          "type": "string",
+          "description": "File extension used in the codec output for the compressed file.",
+          "examples": [
+            "jpl",
+            "h265"
+          ]
+        },
+        "raw_type": {
+          "type": "string",
+          "description": "Raw format used as input/output for encoding and decoding.",
+          "examples": [
+            "pgx",
+            "yuv"
+          ]
+        },
+        "force_encoding": {
+          "type": "boolean",
+          "description": "If true, forces re-encoding even if encoded files already exist.",
+          "default": false
+        },
+        "force_building": {
+          "type": "boolean",
+          "description": "If true, forces rebuilding the codec even if the binary already exists.",
+          "default": false
+        },
+        "decoded_conversions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of formats to convert the decoded output to (e.g., 'ppm', 'pgx', 'yuv').",
+          "examples": [
+            [
+              "ppm",
+              "pgx"
+            ],
+            [
+              "yuv",
+              "pgx"
+            ]
+          ],
+          "default": []
+        },
+        "keep_decoded": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of decoded formats to keep after conversion. Others may be removed.",
+          "examples": [
+            [
+              "pgx"
+            ],
+            [
+              "yuv"
+            ],
+            [
+              "ppm"
+            ]
+          ]
+        },
+        "clear_log": {
+          "type": "boolean",
+          "description": "If true, clears the codec log file before running.",
+          "default": false
+        },
+        "repetitions": {
+          "type": "integer",
+          "description": "Number of times encoding and decoding should be repeated for each LF/bitrate combination.",
+          "default": 1
+        },
+        "kwargs": {
+          "type": "object",
+          "description": "Additional keyword arguments passed to the codec wrapper.",
+          "properties": {
+            "json_configuration_path": {
+              "type": "string",
+              "description": "Path to a directory containing JSON configuration files for the codec."
+            },
+            "number_of_threads": {
+              "type": "integer",
+              "description": "Number of threads to use for encoding/decoding.",
+              "examples": [
+                1,
+                2,
+                8,
+                12
+              ]
+            },
+            "extra_params": {
+              "type": "string",
+              "description": "Extra command-line parameters to pass to the codec.",
+              "examples": [
+                "-pnt"
+              ]
+            }
+          }
+        },
+        "rd_preferences": {
+          "type": "object",
+          "description": "Visual preferences for this codec in RD plots.",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "Label for this codec in RD plots.",
+              "examples": [
+                "JPLM (ce_16)"
+              ]
+            },
+            "color": {
+              "type": "string",
+              "description": "Color for this codec in RD plots.",
+              "examples": [
+                "blue",
+                "tab:orange"
+              ]
+            },
+            "marker": {
+              "type": "string",
+              "description": "Marker style for this codec in RD plots.",
+              "examples": [
+                "o",
+                "x",
+                "+",
+                "X"
+              ]
+            }
+          },
+          "required": [
+            "title"
+          ]
+        }
+      }
+    },
+    "metricsList": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of metric names to use for RD plots or heatmaps.",
+      "examples": [
+        [
+          "psnr_y",
+          "psnr_yuv_weighted",
+          "float_ssim_db",
+          "vmaf_db"
+        ]
+      ]
+    },
+    "rdPlotConfig": {
+      "type": "object",
+      "description": "Configuration for a single RD plot output.",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Directory path where the RD plots will be saved.",
+          "examples": [
+            "${ce-path}/results/rd_plots/akima_interpolation"
+          ]
+        },
+        "format": {
+          "type": "string",
+          "description": "File format for the generated RD plots.",
+          "enum": [
+            "pdf",
+            "png"
+          ],
+          "default": "pdf"
+        },
+        "anchor": {
+          "type": "string",
+          "description": "Codec name to use as anchor/reference in BD-rate calculations for this plot.",
+          "examples": [
+            "x265",
+            "jplm"
+          ]
+        },
+        "generate_json": {
+          "type": "boolean",
+          "description": "Whether to also generate a JSON file with the pooled metrics.",
+          "default": true
+        },
+        "legend_position": {
+          "type": "string",
+          "description": "Position of the legend inside the plot, according to Matplotlib's options.",
+          "default": "best"
+        },
+        "legend_outside": {
+          "type": "boolean",
+          "description": "Whether the legend will be placed outside the plot.",
+          "default": false
+        },
+        "show_bd_rates": {
+          "type": "boolean",
+          "description": "Whether to show the BD-BR values in the RD Plots.",
+          "default": true
+        },
+        "metrics": {
+          "description": "List of metrics to generate RD plots for.",
+          "$ref": "#/definitions/metricsList"
+        },
+        "bpp_logscale": {
+          "type": "boolean",
+          "description": "Whether to use log scale on the rate (bpp) axis.",
+          "default": true
+        },
+        "interpolation": {
+          "type": "integer",
+          "description": "Number of interpolation points for smooth RD curves. Omit or set to 0 to disable interpolation.",
+          "default": 100
+        },
+        "figure_size": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          },
+          "description": "Figure size [width, height] in inches.",
+          "examples": [
+            [
+              8,
+              4
+            ],
+            [
+              5,
+              3
+            ]
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "metrics"
+      ]
+    }
+  },
+  "properties": {
+    "aliases": {
+      "type": "object",
+      "description": "A dictionary of variable names to their values. Variables can be referenced elsewhere in the configuration using ${variable-name} syntax.",
+      "properties": {
+        "ce-path": {
+          "type": "string",
+          "description": "Base path for the Common Experiment (CE) working directory.",
+          "examples": [
+            "/home/user/jpeg-pleno/ceXX"
+          ]
+        },
+        "raw-path": {
+          "type": "string",
+          "description": "Base path to the raw light field data directory.",
+          "examples": [
+            "/home/user/RAW/lightfields"
+          ]
+        }
+      },
+      "required": [
+        "ce-path",
+        "raw-path"
+      ]
+    },
+    "lightfields": {
+      "type": "object",
+      "description": "Lists of light fields to process.",
+      "properties": {
+        "ctc": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of light field names belonging to the CTC (Common Test Conditions) set.",
+          "examples": [
+            [
+              "Bikes",
+              "Danger_de_Mort",
+              "Fountain_Vincent2"
+            ]
+          ]
+        },
+        "other": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of additional light field names outside the CTC set.",
+          "default": []
+        }
+      },
+      "required": [
+        "ctc",
+        "other"
+      ]
+    },
+    "other-lightfield-configuration-files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of paths to additional JSON files containing per-lightfield configuration (e.g., URLs, original formats). Use '/dev/null' to skip.",
+      "examples": [
+        [
+          "/dev/null"
+        ],
+        [
+          "${base-path}/../my-lf-configs.json"
+        ]
+      ],
+      "default": []
+    },
+    "other-quality-metrics-configuration-files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of paths to additional JSON files defining custom quality metrics.",
+      "examples": [
+        [
+          "${base-path}/../examples/custom-metrics-compare.json"
+        ]
+      ],
+      "default": []
+    },
+    "raw_paths": {
+      "type": "object",
+      "description": "Filesystem paths used for raw light field data at various stages of the pipeline.",
+      "properties": {
+        "ppm-download": {
+          "type": "string",
+          "description": "Directory where original PPM ZIP files are downloaded to."
+        },
+        "ppm": {
+          "type": "string",
+          "description": "Directory containing the preprocessed PPM files (e.g., cropped to 11x11 views) used as source for YUV/PGX conversion."
+        },
+        "yuv": {
+          "type": "string",
+          "description": "Directory where the converted YUV files are stored. Used as input for x265 encoding and as reference for quality metrics."
+        },
+        "yuv_check": {
+          "type": "string",
+          "description": "Temporary directory for YUV files reconstructed from PGX, used to validate the YUV->PGX->YUV round-trip."
+        },
+        "pgx": {
+          "type": "string",
+          "description": "Directory where the converted PGX files are stored. Used as input for JPLM encoding."
+        }
+      },
+      "required": [
+        "ppm-download",
+        "ppm",
+        "yuv",
+        "yuv_check",
+        "pgx"
+      ]
+    },
+    "ignore-ssl-for-download": {
+      "type": "boolean",
+      "description": "If true, disables SSL certificate verification when downloading light field datasets. Useful when the download URL's certificate cannot be verified locally. Use with caution, as it makes the connection vulnerable to man-in-the-middle attacks.",
+      "default": false
+    },
+    "force_conversions": {
+      "type": "boolean",
+      "description": "If true, PPM preprocessing and YUV/PGX conversions are always re-run even if output files already exist. Set to false to skip conversions when outputs are already present.",
+      "default": true
+    },
+    "remove_yuv_from_pgx_after_check": {
+      "type": "boolean",
+      "description": "If true, the temporary YUV files generated from PGX (for round-trip validation) are deleted after the MD5 check. Set to false to keep them for debugging.",
+      "default": true
+    },
+    "codecs": {
+      "type": "object",
+      "description": "Configuration for all codecs used in the experiment.",
+      "properties": {
+        "custom-filenames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of paths to JSON files defining custom (non-example) codec configurations.",
+          "default": []
+        },
+        "example-filenames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of paths to JSON files defining example/sample codec configurations (used for testing without full encoding).",
+          "default": []
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of example codec names (from example-filenames) to run. When only example codecs are listed here and 'run' is empty, YUV/PGX conversion is skipped.",
+          "examples": [
+            [
+              "jplm-ctc-example",
+              "x265-ctc-example"
+            ]
+          ],
+          "default": []
+        },
+        "run": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of codec names (from 'configuration') to run in the experiment. Takes precedence over 'examples' for determining whether conversion is needed.",
+          "examples": [
+            [
+              "jplm",
+              "x265"
+            ]
+          ]
+        },
+        "use-docker-for-build": {
+          "type": "boolean",
+          "description": "Whether to use Docker for building codec binaries.",
+          "default": true
+        },
+        "configuration": {
+          "type": "object",
+          "description": "Per-codec configuration objects. Keys are codec names; values follow the codecProperties definition.",
+          "additionalProperties": {
+            "$ref": "#/definitions/codecProperties"
+          }
+        }
+      },
+      "required": [
+        "run",
+        "configuration"
+      ]
+    },
+    "logs": {
+      "type": "object",
+      "description": "Paths for log files generated by the various pipeline scripts.",
+      "properties": {
+        "yuv_and_pgx_from_ppm": {
+          "type": "string",
+          "description": "Path (including filename) for the JSON log produced by the YUV and PGX conversion script.",
+          "examples": [
+            "${ce-path}/execution_yuv_and_pgx_from_ppm.json"
+          ]
+        }
+      },
+      "required": [
+        "yuv_and_pgx_from_ppm"
+      ]
+    },
+    "rd_plots": {
+      "type": "array",
+      "description": "List of RD plot configurations. Each entry defines one set of output plots with its own path, metrics, and visual settings.",
+      "items": {
+        "$ref": "#/definitions/rdPlotConfig"
+      }
+    },
+    "quality_heatmaps": {
+      "type": "object",
+      "description": "Configuration for per-lightfield quality heatmap generation.",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Directory where heatmap files will be saved.",
+          "examples": [
+            "${ce-path}/results/heatmaps"
+          ]
+        },
+        "format": {
+          "type": "string",
+          "description": "File format for the generated heatmaps.",
+          "enum": [
+            "pdf",
+            "png"
+          ],
+          "default": "pdf"
+        },
+        "show_values": {
+          "type": "boolean",
+          "description": "Whether to overlay numeric metric values on the heatmap cells.",
+          "default": false
+        },
+        "metrics": {
+          "description": "List of metrics to generate heatmaps for.",
+          "$ref": "#/definitions/metricsList"
+        }
+      },
+      "required": [
+        "path",
+        "metrics"
+      ]
+    },
+    "bd_reports": {
+      "type": "object",
+      "description": "Configuration for Bjøntegaard Delta (BD) rate/distortion report generation.",
+      "properties": {
+        "bd_results_path": {
+          "type": "string",
+          "description": "Directory where BD report files will be saved.",
+          "examples": [
+            "${ce-path}/results/bd_reports"
+          ]
+        },
+        "table_formats": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Output formats for the BD tables.",
+          "examples": [
+            [
+              "text",
+              "html",
+              "csv",
+              "latex"
+            ]
+          ]
+        },
+        "print_text": {
+          "type": "boolean",
+          "description": "Whether to print the text-format BD table to the terminal.",
+          "default": true
+        }
+      },
+      "required": [
+        "bd_results_path",
+        "table_formats"
+      ]
+    },
+    "bundled_bitstream_path": {
+      "type": "string",
+      "description": "Directory containing bundled bitstream files (one sub-folder per codec) used for BD/RD analysis without re-encoding.",
+      "examples": [
+        "${ce-path}/bundled_bitstreams"
+      ]
+    },
+    "rd_plots_from_bundle": {
+      "type": "object",
+      "description": "Configuration for generating RD plots directly from pre-existing bundled bitstreams, without running the full encoding pipeline.",
+      "properties": {
+        "codecs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of codec names whose bundled results should be plotted.",
+          "examples": [
+            [
+              "jplm",
+              "x265"
+            ]
+          ]
+        },
+        "compute_metrics_from_encoded": {
+          "type": "boolean",
+          "description": "If true, recomputes quality metrics from the encoded bitstreams in the bundle. If false, uses pre-computed metrics.",
+          "default": false
+        },
+        "encoded_files_dir": {
+          "type": "string",
+          "description": "Directory containing the bundled encoded files.",
+          "examples": [
+            "${ce-path}/bundled/"
+          ]
+        },
+        "rd_reports_dir": {
+          "type": "string",
+          "description": "Directory where RD report JSONs generated from the bundle will be saved.",
+          "examples": [
+            "${ce-path}/bundled_rd_reports"
+          ]
+        },
+        "results_path": {
+          "type": "string",
+          "description": "Directory where RD plots generated from the bundle will be saved.",
+          "examples": [
+            "${ce-path}/bundle/rd_plots"
+          ]
+        },
+        "extra_rd_curves": {
+          "type": "array",
+          "description": "Additional RD curves to overlay on the bundle plots, loaded from existing RD report JSON files.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "filename": {
+                "type": "string",
+                "description": "Output filename (without extension) for this multi-curve plot."
+              },
+              "title": {
+                "type": "string",
+                "description": "Title of the light field or plot."
+              },
+              "anchor": {
+                "type": "string",
+                "description": "ID of the curve to use as BD-rate anchor.",
+                "examples": [
+                  "complete",
+                  "jplm"
+                ]
+              },
+              "rd_files": {
+                "type": "array",
+                "description": "List of RD report files to overlay.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Unique identifier for this curve within the plot."
+                    },
+                    "filename": {
+                      "type": "string",
+                      "description": "Absolute path to the RD report JSON file."
+                    },
+                    "rd_preferences": {
+                      "$ref": "#/definitions/codecProperties/properties/rd_preferences"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "filename"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "filename",
+              "title",
+              "rd_files"
+            ]
+          }
+        }
+      },
+      "required": [
+        "codecs",
+        "encoded_files_dir",
+        "rd_reports_dir",
+        "results_path"
+      ]
+    },
+    "equivalence_check": {
+      "type": "object",
+      "description": "Configuration for checking equivalence (bitwise or decoded output) between two or more codecs.",
+      "properties": {
+        "equivalence_results": {
+          "type": "string",
+          "description": "Directory where equivalence check result tables will be saved.",
+          "examples": [
+            "${ce-path}/results/equivalence_check"
+          ]
+        },
+        "table_formats": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Output formats for the equivalence tables.",
+          "examples": [
+            [
+              "latex",
+              "text",
+              "html"
+            ]
+          ]
+        },
+        "rules": {
+          "type": "array",
+          "description": "List of equivalence rules to evaluate.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Unique name for this rule, used for output folder naming."
+              },
+              "equivalence": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "encoded",
+                    "decoded"
+                  ]
+                },
+                "description": "Which output stage(s) to compare: 'encoded' for bitstreams, 'decoded' for reconstructed files.",
+                "examples": [
+                  [
+                    "decoded"
+                  ],
+                  [
+                    "encoded",
+                    "decoded"
+                  ]
+                ]
+              },
+              "codecs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "List of codec names to compare.",
+                "examples": [
+                  [
+                    "jplm",
+                    "x265"
+                  ]
+                ]
+              },
+              "formats": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Output table formats for this specific rule, overriding the global table_formats."
+              }
+            },
+            "required": [
+              "equivalence",
+              "codecs"
+            ]
+          }
+        }
+      },
+      "required": [
+        "equivalence_results",
+        "rules"
+      ]
+    },
+    "performance": {
+      "type": "array",
+      "description": "List of performance analysis configurations (time, memory, speedup).",
+      "items": {
+        "type": "object",
+        "properties": {
+          "codecs": {
+            "type": "object",
+            "description": "Codecs to include in the performance analysis.",
+            "properties": {
+              "analyse": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "List of codec names to include in the analysis.",
+                "examples": [
+                  [
+                    "jplm",
+                    "parallel-jplm-8threads"
+                  ]
+                ]
+              },
+              "baseline": {
+                "type": "string",
+                "description": "Codec name to use as baseline for speedup calculations.",
+                "examples": [
+                  "jplm"
+                ]
+              }
+            },
+            "required": [
+              "analyse",
+              "baseline"
+            ]
+          },
+          "averaging": {
+            "type": "object",
+            "description": "How to aggregate performance metrics across light fields.",
+            "properties": {
+              "metric": {
+                "type": "string",
+                "description": "Aggregation function to use across lightfields.",
+                "examples": [
+                  "median",
+                  "mean"
+                ],
+                "default": "median"
+              },
+              "grouping": {
+                "type": "array",
+                "description": "Named groups of lightfields for grouped average plots.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "Label for this group in plots and tables.",
+                      "examples": [
+                        "lenslets",
+                        "synthetics",
+                        "hdca"
+                      ]
+                    },
+                    "lightfields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Light field names belonging to this group."
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "lightfields"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "metric",
+              "grouping"
+            ]
+          },
+          "time": {
+            "type": "object",
+            "description": "Configuration for encoding/decoding time analysis.",
+            "properties": {
+              "results_path": {
+                "type": "string",
+                "description": "Directory for time analysis outputs.",
+                "examples": [
+                  "${ce-path}/results/performance/time"
+                ]
+              },
+              "generate_individual_plot": {
+                "type": "boolean",
+                "description": "Whether to generate one plot per codec in addition to the combined plot.",
+                "default": false
+              },
+              "averaging_metric": {
+                "type": "string",
+                "description": "Aggregation metric for time values.",
+                "default": "median"
+              },
+              "tables": {
+                "type": "object",
+                "properties": {
+                  "verbose": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "formats": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "text",
+                        "latex",
+                        "html"
+                      ]
+                    }
+                  }
+                }
+              },
+              "plots": {
+                "$ref": "#/definitions/performancePlotConfig"
+              }
+            }
+          },
+          "memory": {
+            "type": "object",
+            "description": "Configuration for memory usage analysis.",
+            "properties": {
+              "results_path": {
+                "type": "string",
+                "description": "Directory for memory analysis outputs.",
+                "examples": [
+                  "${ce-path}/results/performance/memory"
+                ]
+              },
+              "verbose": {
+                "type": "boolean",
+                "default": true
+              },
+              "generate_individual_plot": {
+                "type": "boolean",
+                "default": false
+              },
+              "averaging_metric": {
+                "type": "string",
+                "default": "median"
+              },
+              "calculate_overhead": {
+                "type": "boolean",
+                "description": "Whether to calculate memory overhead relative to the baseline codec.",
+                "default": true
+              },
+              "plots": {
+                "$ref": "#/definitions/performancePlotConfig"
+              }
+            }
+          },
+          "speedup": {
+            "type": "object",
+            "description": "Configuration for speedup analysis relative to the baseline codec.",
+            "properties": {
+              "results_path": {
+                "type": "string",
+                "description": "Directory for speedup analysis outputs.",
+                "examples": [
+                  "${ce-path}/results/performance/speedup"
+                ]
+              },
+              "generate_boxplots": {
+                "type": "boolean",
+                "description": "Whether to generate boxplots for speedup distribution.",
+                "default": true
+              },
+              "tables": {
+                "type": "object",
+                "properties": {
+                  "formats": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "text",
+                        "latex",
+                        "html"
+                      ]
+                    }
+                  }
+                }
+              },
+              "plots": {
+                "$ref": "#/definitions/performancePlotConfig"
+              }
+            }
+          }
+        },
+        "required": [
+          "codecs"
+        ]
+      }
+    },
+    "vmaf_executable_path": {
+      "type": "string",
+      "description": "Path to the VMAF tool executable.",
+      "examples": [
+        "${ce-path}/vmaf_tool"
+      ]
+    },
+    "x265_target_kbps_file": {
+      "type": "string",
+      "description": "Path to a JSON file mapping each LF/bitrate combination to the required x265 target bitrate in Kbps.",
+      "default": "../data/x265_target_kbps.json"
+    }
+  },
+  "definitions_extended": {
+    "performancePlotConfig": {
+      "$id": "#/definitions/performancePlotConfig",
+      "type": "object",
+      "description": "Common plot settings shared by time, memory, and speedup performance plots.",
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": [
+            "pdf",
+            "png"
+          ],
+          "default": "pdf"
+        },
+        "legend": {
+          "type": "boolean",
+          "default": true
+        },
+        "legend_title": {
+          "type": "string",
+          "default": "Codecs"
+        },
+        "font_size": {
+          "type": "number",
+          "default": 9
+        },
+        "point_size": {
+          "type": "number",
+          "default": 8
+        },
+        "line_width": {
+          "type": "number",
+          "default": 2
+        },
+        "figure_size": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          },
+          "examples": [
+            [
+              5,
+              3
+            ],
+            [
+              6,
+              4
+            ]
+          ]
+        },
+        "xscale": {
+          "type": "string",
+          "examples": [
+            "log",
+            "linear"
+          ]
+        },
+        "yscale": {
+          "type": "string",
+          "examples": [
+            "log",
+            "linear"
+          ]
+        },
+        "show_baseline": {
+          "type": "boolean",
+          "description": "Whether to draw a baseline reference line (speedup=1). Applicable to speedup plots.",
+          "default": true
+        }
+      }
+    }
+  },
+  "required": [
+    "aliases",
+    "lightfields",
+    "raw_paths",
+    "codecs",
+    "rd_plots",
+    "quality_heatmaps",
+    "logs"
+  ]
+}

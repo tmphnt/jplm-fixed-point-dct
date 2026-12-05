@@ -1,0 +1,18 @@
+{
+  "name": "tarot",
+  "category": "hdcas",
+  "original-format": "ppm",
+  "url": "https://plenodb.jpeg.org/lf/pleno_lf/tarot.zip",
+  "original-size": {
+    "view-height": 1024,
+    "view-width": 1024,
+    "number-of-rows": 17,
+    "number-of-columns": 17
+  },
+  "encode-size": {
+    "view-height": 1024,
+    "view-width": 1024,
+    "number-of-rows": 17,
+    "number-of-columns": 17
+  }
+}

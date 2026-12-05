@@ -1,0 +1,31 @@
+{
+    "custom-codecs-declaration": {
+        "parallel-jplm-1thread": {
+            "wrapper_file": "src.codecwrappers.jplm_wrapper",
+            "wrapper_name": "JPLMWrapper",
+            "kwargs": {
+                "json_configuration_path": "${base-path}/../temporary/jpeg-plm-private/cfg/part2/4DTransformMode",
+                "number_of_threads": 1
+            },
+            "repetitions": 1,
+            "force_encoding": true,
+            "repository": "git@gitlab.com:eclufsc/light-field-coding/parallel-jplm.git",
+            "tag": "master",
+            "path": "${base-path}/../temporary/parallel-jplm",
+            "log": "execution_log_parallel_jplm.json",
+            "build_options": [
+                "-DCMAKE_BUILD_TYPE=Release",
+                "-DMARKER_AWARE_ABAC=OFF"
+            ],
+            "cmake_path": "..",
+            "results": "${base-path}/../temporary/results/parallel_jplm_results",
+            "encoded_extension": "jpl",
+            "raw_type": "pgx",
+            "rd_preferences": {
+                "title": "Parallel JPLM",
+                "color": "blueviolet",
+                "marker": "x"
+            }
+        }
+    }
+}

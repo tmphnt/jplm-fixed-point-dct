@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Example Codecs",
+  "type": "object",
+  "description": "Schema for describing example/sample codec configurations. These codecs use pre-computed results (RD reports, VMAF scores) instead of running actual encoding and decoding, and are used for testing and demonstration purposes.",
+  "properties": {
+    "example-codec-result": {
+      "type": "object",
+      "description": "Dictionary of example codec configurations. Each key is a codec name used to reference it in the main configuration file under 'codecs.examples'.",
+      "additionalProperties": {
+        "$ref": "#/definitions/exampleCodecProperties"
+      }
+    }
+  },
+  "required": [
+    "example-codec-result"
+  ],
+  "definitions": {
+    "exampleCodecProperties": {
+      "type": "object",
+      "properties": {
+        "raw_type": {
+          "type": "string",
+          "description": "Raw format associated with this codec's decoded output. Used to determine how to handle sample data.",
+          "examples": [
+            "pgx",
+            "yuv"
+          ]
+        },
+        "rd_preferences": {
+          "type": "object",
+          "description": "Visual preferences for this codec in rate-distortion plots.",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "Label for this codec in RD plots.",
+              "examples": [
+                "JPLM (CTC)",
+                "x265 (CTC)"
+              ]
+            },
+            "color": {
+              "type": "string",
+              "description": "Line/marker color for this codec in RD plots.",
+              "examples": [
+                "blueviolet",
+                "red",
+                "tab:blue"
+              ]
+            },
+            "marker": {
+              "type": "string",
+              "description": "Marker style for this codec in RD plots.",
+              "examples": [
+                "o",
+                "x",
+                "+",
+                "s"
+              ]
+            }
+          },
+          "required": [
+            "title"
+          ]
+        },
+        "samples_path": {
+          "type": "object",
+          "description": "Paths to directories containing pre-computed sample results for this codec.",
+          "properties": {
+            "rd_reports": {
+              "type": "string",
+              "description": "Path to the directory containing pre-computed RD report JSON files.",
+              "examples": [
+                "${base-path}/../examples/results/jplm/rd_reports"
+              ]
+            },
+            "vmaf": {
+              "type": "string",
+              "description": "Path to the directory containing pre-computed VMAF result files.",
+              "examples": [
+                "${base-path}/../examples/results/jplm/metrics_report/vmaf"
+              ]
+            }
+          },
+          "required": [
+            "rd_reports",
+            "vmaf"
+          ]
+        }
+      },
+      "required": [
+        "raw_type",
+        "rd_preferences",
+        "samples_path"
+      ]
+    }
+  }
+}

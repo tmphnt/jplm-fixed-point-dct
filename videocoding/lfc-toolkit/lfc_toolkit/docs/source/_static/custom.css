@@ -1,0 +1,11 @@
+.wy-nav-content {
+    max-width: 1200px;
+}
+
+code, .sig-name {
+    word-break: break-word;
+}
+
+p {
+    white-space: pre-line;
+}

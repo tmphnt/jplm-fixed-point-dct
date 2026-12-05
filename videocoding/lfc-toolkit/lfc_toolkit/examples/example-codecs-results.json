@@ -1,0 +1,28 @@
+{
+    "example-codec-result": {
+        "jplm-ctc-example": {
+            "rd_preferences": {
+                "title": "JPLM (CTC)",
+                "color": "blueviolet",
+                "marker": "o"
+            },
+            "samples_path": {
+                "rd_reports": "${base-path}/../examples/results/jplm/rd_reports",
+                "vmaf": "${base-path}/../examples/results/jplm/metrics_report/vmaf"
+            },
+            "raw_type": "pgx"
+        },
+        "x265-ctc-example": {
+            "rd_preferences": {
+                "title": "x265 (CTC)",
+                "color": "red",
+                "marker": "x"
+            },
+            "samples_path": {
+                "rd_reports": "${base-path}/../examples/results/x265/rd_reports",
+                "vmaf": "${base-path}/../examples/results/x265/metrics_report/vmaf"
+            },
+            "raw_type": "yuv"
+        }
+    }
+}

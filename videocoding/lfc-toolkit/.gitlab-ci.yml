@@ -1,0 +1,28 @@
+stages:
+  - doc
+  
+pages:
+  stage: doc
+  tags:
+    - linux
+    - docker
+  image: python:3.12
+  before_script:
+    - python -m pip install --upgrade pip uv
+    - uv sync --extra docs
+  script:
+    - uv run lfc_toolkit/docs/source/convert_schema_to_rst.py
+    - uv run make -C lfc_toolkit/docs html
+    - mv lfc_toolkit/docs/build/html public
+  artifacts:
+    paths:
+      - public
+    expire_in: never
+  rules:
+    - changes:
+        - lfc_toolkit/docs/**/*
+        - lfc_toolkit/src/*
+        - lfc_toolkit/src/**/*
+        - pyproject.toml
+        - uv.lock
+        - "*.md"

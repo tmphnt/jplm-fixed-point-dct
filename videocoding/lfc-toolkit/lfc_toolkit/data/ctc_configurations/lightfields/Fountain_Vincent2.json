@@ -1,0 +1,24 @@
+{
+  "name": "Fountain_Vincent2",
+  "category": "lenslets",
+  "original-format": "ppm",
+  "url": "https://plenodb.jpeg.org/lf/pleno_lf/Fountain_Vincent2.zip",
+  "original-size": {
+    "view-height": 434,
+    "view-width": 625,
+    "number-of-rows": 15,
+    "number-of-columns": 15
+  },
+  "pre-processing": {
+    "resize": {
+      "initial-width": 2,
+      "initial-height": 2
+    }
+  },
+  "encode-size": {
+    "view-height": 434,
+    "view-width": 625,
+    "number-of-rows": 11,
+    "number-of-columns": 11
+  }
+}

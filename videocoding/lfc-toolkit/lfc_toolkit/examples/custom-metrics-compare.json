@@ -1,0 +1,46 @@
+{
+    "quality": {
+        "metrics": {
+            "psnr_rgb": {
+                "name": "PSNR RGB",
+                "label": "PSNR_{RGB}",
+                "quality-wrapper": "compare_tool"
+            },
+            "psnr_red": {
+                "name": "PSNR R",
+                "label": "PSNR_{R}",
+                "quality-wrapper": "compare_tool"
+            },
+            "psnr_green": {
+                "name": "PSNR G",
+                "label": "PSNR_{G}",
+                "quality-wrapper": "compare_tool"
+            },
+            "psnr_blue": {
+                "name": "PSNR B",
+                "label": "PSNR_{B}",
+                "quality-wrapper": "compare_tool"
+            }
+        },
+        "weighted-metrics": {
+            "psnr_rgb_average": {
+                "name": "PSNR RGB (teste)",
+                "label": "\\frac{PSNR_R+PSNR_G+PSNR_B}{3}",
+                "unit": "dB",
+                "metrics": [
+                    "psnr_red",
+                    "psnr_green",
+                    "psnr_blue"
+                ]
+            }
+        },
+        "wrappers": {
+            "compare_tool": {
+                "wrapper_file": "compare_tool_wrapper",
+                "wrapper_name": "CompareMetrics",
+                "short_name": "compare",
+                "raw_type": "ppm"
+            }
+        }
+    }
+}

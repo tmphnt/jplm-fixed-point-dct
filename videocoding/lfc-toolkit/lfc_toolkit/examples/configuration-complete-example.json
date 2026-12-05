@@ -1,0 +1,331 @@
+{
+    "aliases": {
+        "raw-path": "/data/raw",
+        "ce-path": "/data/ce"
+    },
+    "lightfields": {
+        "ctc": [
+            "Bikes",
+            "Danger_de_Mort",
+            "Fountain_Vincent2",
+            "Stone_Pillars_Outside",
+            "greek",
+            "sideboard",
+            "tarot",
+            "set2",
+            "poznanlab1_TAU"
+        ],
+        "other": []
+    },
+    "other-lightfield-configuration-files": [
+        "/dev/null"
+    ],
+    "other-quality-metrics-configuration-files": [
+        "${base-path}/../examples/custom-metrics-compare.json"
+    ],
+    "raw_paths": {
+        "ppm-download": "${raw-path}/PPM",
+        "ppm": "${ce-path}/PPM_lenslets_11x11",
+        "yuv": "${ce-path}/RAW/lightfields/YUV/serpentine",
+        "yuv_check": "${ce-path}/RAW/lightfields/YUV_check/serpentine",
+        "pgx": "${ce-path}/RAW/lightfields/PGX"
+    },
+    "ignore-ssl-for-download": true,
+    "force_conversions": true,
+    "codecs": {
+        "custom-filenames": [
+            "${base-path}/../examples/custom-codecs-parallel-jplm.json"
+        ],
+        "example-filenames": [
+            "${base-path}/../examples/example-codecs-results.json"
+        ],
+        "examples": [
+            "jplm-ctc-example",
+            "x265-ctc-example"
+        ],
+        "run": [
+            "jplm",
+            "parallel-jplm-1thread",
+            "x265"
+        ],
+        "use-docker-for-build": true,
+        "configuration": {
+            "jplm": {
+                "path": "${ce-path}/codecs/jpeg-pleno-refsw",
+                "force_encoding": false,
+                "results": "${ce-path}/results/jplm_results",
+                "decoded_conversions": [],
+                "keep_decoded": [
+                    "pgx"
+                ],
+                "clear_log": true
+            },
+            "jplm-pnt": {
+                "inherit": "jplm",
+                "results": "${ce-path}/results/jplm_pnt_results",
+                "kwargs": {
+                    "extra_params": "-pnt"
+                },
+                "rd_preferences": {
+                    "title": "JPLM - PNT",
+                    "color": "yellow",
+                    "marker": "X"
+                }
+            },
+            "parallel-jplm-1thread": {
+                "path": "${ce-path}/codecs/parallel-jplm",
+                "results": "${ce-path}/results/parallel_jplm_results-1thread",
+                "kwargs": {
+                    "json_configuration_path": "${ce-path}/codecs/parallel-jplm/cfg/part2/4DTransformMode",
+                    "number_of_threads": 1
+                },
+                "rd_preferences": {
+                    "title": "1",
+                    "color": "tab:olive",
+                    "marker": "o"
+                }
+            },
+            "parallel-jplm-2threads": {
+                "inherit": "parallel-jplm-1thread",
+                "results": "${ce-path}/results/parallel_jplm_results-2threads",
+                "kwargs": {
+                    "json_configuration_path": "${ce-path}/codecs/parallel-jplm/cfg/part2/4DTransformMode",
+                    "number_of_threads": 2
+                },
+                "rd_preferences": {
+                    "title": "2",
+                    "color": "tab:green",
+                    "marker": "o"
+                }
+            },
+            "x265": {
+                "path": "${ce-path}/codecs/x265_git",
+                "force_encoding": false,
+                "results": "${ce-path}/results/x265_results",
+                "decoded_conversions": [
+                    "ppm",
+                    "pgx"
+                ],
+                "clear_log": true,
+                "keep_decoded": [
+                    "yuv"
+                ]
+            }
+        }
+    },
+    "equivalence_check": {
+        "equivalence_results": "${ce-path}/results/equivalence_check",
+        "table_formats": [
+            "latex",
+            "text"
+        ],
+        "rules": [
+            {
+                "name": "encoded_all",
+                "equivalence": [
+                    "encoded"
+                ],
+                "codecs": [
+                    "jplm",
+                    "parallel-jplm-1thread"
+                ]
+            },
+            {
+                "name": "decoded_all",
+                "equivalence": [
+                    "decoded"
+                ],
+                "codecs": [
+                    "jplm",
+                    "parallel-jplm-1thread"
+                ]
+            }
+        ]
+    },
+    "rd_plots": [
+        {
+            "path": "${ce-path}/results/rd_plots/akima_interpolation",
+            "format": "pdf",
+            "anchor": "x265",
+            "generate_json": true,
+            "legend_position": "best",
+            "legend_outside": true,
+            "metrics": [
+                "psnr_y",
+                "psnr_yuv_weighted",
+                "float_ssim_db",
+                "vmaf_db"
+            ],
+            "figure_size": [
+                6,
+                4
+            ],
+            "bpp_logscale": true,
+            "interpolation": 100
+        },
+        {
+            "path": "${ce-path}/results/rd_plots/no_interpolation",
+            "format": "pdf",
+            "anchor": "x265",
+            "generate_json": true,
+            "show_bd_rates": true,
+            "metrics": [
+                "vmaf",
+                "float_ssim"
+            ],
+            "figure_size": [
+                6,
+                4
+            ],
+            "bpp_logscale": true
+        }
+    ],
+    "quality_heatmaps": {
+        "path": "${ce-path}/results/heatmaps",
+        "format": "pdf",
+        "show_values": false,
+        "metrics": [
+            "psnr_y",
+            "vmaf_db"
+        ]
+    },
+    "bd_reports": {
+        "bd_results_path": "${ce-path}/results/bd_reports",
+        "table_formats": [
+            "text",
+            "html",
+            "csv",
+            "latex"
+        ],
+        "print_text": true
+    },
+    "logs": {
+        "yuv_and_pgx_from_ppm": "${ce-path}/execution_yuv_and_pgx_from_ppm.json"
+    },
+    "remove_yuv_from_pgx_after_check": true,
+    "bundled_bitstream_path": "${ce-path}/bundled_bitstreams",
+    "rd_plots_from_bundle": {
+        "codecs": [
+            "jplm",
+            "x265"
+        ],
+        "compute_metrics_from_encoded": false,
+        "encoded_files_dir": "${ce-path}/bundled/",
+        "rd_reports_dir": "${ce-path}/bundled_rd_reports",
+        "results_path": "${ce-path}/bundle/rd_plots"
+    },
+    "performance": [
+        {
+            "codecs": {
+                "analyse": [
+                    "jplm",
+                    "parallel-jplm-1thread"
+                ],
+                "baseline": "jplm"
+            },
+            "averaging": {
+                "metric": "median",
+                "grouping": [
+                    {
+                        "name": "lenslets",
+                        "lightfields": [
+                            "Bikes",
+                            "Danger_de_Mort",
+                            "Fountain_Vincent2",
+                            "Stone_Pillars_Outside"
+                        ]
+                    },
+                    {
+                        "name": "synthetics",
+                        "lightfields": [
+                            "greek",
+                            "sideboard"
+                        ]
+                    },
+                    {
+                        "name": "hdca",
+                        "lightfields": [
+                            "set2",
+                            "poznanlab1_TAU"
+                        ]
+                    }
+                ]
+            },
+            "time": {
+                "results_path": "${ce-path}/results/performance/time",
+                "generate_individual_plot": false,
+                "averaging_metric": "median",
+                "tables": {
+                    "verbose": true,
+                    "formats": [
+                        "text",
+                        "latex",
+                        "html"
+                    ]
+                },
+                "plots": {
+                    "format": "pdf",
+                    "legend": true,
+                    "legend_title": "Codecs",
+                    "font_size": 9,
+                    "point_size": 8,
+                    "line_width": 2,
+                    "figure_size": [
+                        5,
+                        3
+                    ],
+                    "xscale": "log",
+                    "yscale": "log"
+                }
+            },
+            "memory": {
+                "results_path": "${ce-path}/results/performance/memory",
+                "verbose": true,
+                "generate_individual_plot": false,
+                "averaging_metric": "median",
+                "calculate_overhead": true,
+                "plots": {
+                    "averaging_metric": "median",
+                    "format": "pdf",
+                    "legend": true,
+                    "legend_title": "Codecs",
+                    "font_size": 9,
+                    "point_size": 8,
+                    "line_width": 2,
+                    "figure_size": [
+                        5,
+                        3
+                    ],
+                    "xscale": "log",
+                    "yscale": "log"
+                }
+            },
+            "speedup": {
+                "results_path": "${ce-path}/results/performance/speedup",
+                "generate_boxplots": true,
+                "tables": {
+                    "formats": [
+                        "text",
+                        "latex",
+                        "html"
+                    ]
+                },
+                "plots": {
+                    "show_baseline": true,
+                    "format": "pdf",
+                    "legend": true,
+                    "legend_title": "Codecs",
+                    "font_size": 9,
+                    "point_size": 8,
+                    "line_width": 2,
+                    "figure_size": [
+                        5,
+                        3
+                    ],
+                    "xscale": "log",
+                    "yscale": "log"
+                }
+            }
+        }
+    ]
+}

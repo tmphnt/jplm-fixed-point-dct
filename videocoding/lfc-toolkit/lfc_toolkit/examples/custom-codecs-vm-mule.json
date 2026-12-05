@@ -1,0 +1,35 @@
+{
+    "custom-codecs-declaration": {
+        "mule-vm": {
+            "wrapper_file": "examples.codecwrappers.mule_vm_wrapper",
+            "wrapper_name": "MuleVMWrapper",
+            "kwargs": {
+                "json_configuration_path": "${base-path}/../temporary/jpeg-plm-private/cfg/part2/4DTransformMode"
+            },
+            "repository": "git@gitlab.com:wg1/jpeg-pleno-vm.git",
+            "tag": "master",
+            "path": "${base-path}/../temporary/jpeg-pleno-vm-mule",
+            "log": "execution_log_mule_vm.json",
+            "build_tool": "make",
+            "build_options": [
+                "all"
+            ],
+            "build_path": ".",
+            "results": "${base-path}/../temporary/results/vm_mule_results",
+            "encoded_extension": "LF",
+            "raw_type": "ppm",
+            "decoded_conversions": [
+                "yuv",
+                "pgx"
+            ],
+            "keep_decoded": [
+                "ppm"
+            ],
+            "rd_preferences": {
+                "title": "VM 2.1 (MuLE / BT.601)",
+                "color": "orange",
+                "marker": "+"
+            }
+        }
+    }
+}

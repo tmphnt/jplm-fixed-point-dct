@@ -1,0 +1,317 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Quality",
+  "type": "object",
+  "description": "Schema for describing different types of quality metrics and associated wrappers.",
+  "properties": {
+    "metrics": {
+      "type": "array",
+      "description": "List of the available quality metrics that are computed by third-party tools.",
+      "items": {
+        "$ref": "#/$defs/basicMetric"
+      }
+    },
+    "bd-adjusted-metrics": {
+      "type": "array",
+      "description": "List of metrics adjusted for Bjontegaard-Delta (BD) rate calculations.",
+      "items": {
+        "$ref": "#/$defs/bdAdjustedMetric"
+      }
+    },
+    "weighted-metrics": {
+      "type": "array",
+      "description": "List of composite metrics calculated as weighted combinations of other metrics.",
+      "items": {
+        "$ref": "#/$defs/weightedMetric"
+      }
+    },
+    "wrappers": {
+      "type": "array",
+      "description": "List of quality metric calculation implementations.",
+      "items": {
+        "$ref": "#/$defs/wrapper"
+      }
+    }
+  },
+  "required": [
+    "metrics",
+    "bd-adjusted-metrics",
+    "weighted-metrics",
+    "wrappers"
+  ],
+  "$defs": {
+    "basicMetric": {
+      "type": "object",
+      "description": "Definition of a basic quality metric.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Human-readable name of the metric (e.g., 'PSNR Y', 'SSIM').",
+          "examples": [
+            "PSNR Y",
+            "SSIM",
+            "VMAF"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "description": "Short identifier used in reports and file names (e.g., 'PSNR_Y').",
+          "examples": [
+            "PSNR_Y",
+            "SSIM",
+            "VMAF"
+          ]
+        },
+        "tex_label": {
+          "type": "string",
+          "description": "LaTeX formatted label for use in plots and documents.",
+          "examples": [
+            "$\\text{PSNR}_\\text{Y}$",
+            "$\\text{SSIM}$",
+            "$\\text{VMAF}$"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed explanation of what the metric measures.",
+          "examples": [
+            "Peak Signal-to-Noise Ratio of the Y channel."
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "description": "Measurement unit for the metric values (e.g., 'dB').",
+          "examples": [
+            "dB",
+            ""
+          ]
+        },
+        "quality-wrapper": {
+          "type": "string",
+          "description": "Reference to the wrapper that implements this metric calculation.",
+          "examples": [
+            "vmaf_tool",
+            "compare_tool"
+          ]
+        },
+        "convert-log": {
+          "type": "boolean",
+          "description": "Whether the metric requires logarithmic conversion before analysis.",
+          "examples": [
+            false
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "tex_label",
+        "quality-wrapper"
+      ]
+    },
+    "bdAdjustedMetric": {
+      "type": "object",
+      "description": "Definition of a BD-adjusted metric that requires special transformation.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "examples": [
+            "SSIM dB",
+            "VMAF dB"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "description": "Mathematical expression showing the BD adjustment formula.",
+          "examples": [
+            "-10{\\times}log_{10}(1-SSIM)",
+            "-10{\\times}log_{10}(1-\\frac{VMAF}{100})"
+          ]
+        },
+        "tex_label": {
+          "type": "string",
+          "description": "LaTeX formatted label for the BD-adjusted metric.",
+          "examples": [
+            "$\\text{SSIM}_\\text{dB}",
+            "$\\text{VMAF}_\\text{dB}"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "description": "Measurement unit for the adjusted values (typically 'dB').",
+          "examples": [
+            "dB"
+          ]
+        },
+        "quality-wrapper": {
+          "type": "string",
+          "examples": [
+            "vmaf_tool"
+          ]
+        },
+        "convert-log": {
+          "type": "boolean"
+        },
+        "origin": {
+          "type": "string",
+          "description": "Identifier of the original metric before BD adjustment.",
+          "examples": [
+            "float_ssim",
+            "vmaf"
+          ]
+        },
+        "adjustment_for_bd": {
+          "type": "string",
+          "description": "Function name that performs the BD-specific adjustment.",
+          "examples": [
+            "ssim_adjustment_for_bd",
+            "vmaf_adjustment_for_bd"
+          ]
+        },
+        "pooling-first": {
+          "type": "boolean",
+          "description": "Whether to pool frame-level metrics before BD adjustment.",
+          "examples": [
+            true
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "tex_label",
+        "quality-wrapper",
+        "origin",
+        "adjustment_for_bd"
+      ]
+    },
+    "weightedMetric": {
+      "type": "object",
+      "description": "Definition of a weighted combination of multiple metrics.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "examples": [
+            "PSNR YUV"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "examples": [
+            "\\frac{6{\\times}PSNR_Y+PSNR_U+PSNR_V}{8}"
+          ]
+        },
+        "tex_label": {
+          "type": "string",
+          "description": "LaTeX formatted label for the weighted metric.",
+          "examples": [
+            "$\\text{PSNR}_\\text{YCbCr}$"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "examples": [
+            "dB"
+          ]
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "examples": [
+            [
+              "psnr_y",
+              "psnr_cb",
+              "psnr_cr"
+            ]
+          ]
+        },
+        "weights": {
+          "type": "object",
+          "description": "Optional weights for each component metric.",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "examples": [
+            {
+              "psnr_y": 4,
+              "psnr_cb": 1,
+              "psnr_cr": 1
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "tex_label",
+        "unit",
+        "metrics"
+      ]
+    },
+    "wrapper": {
+      "type": "object",
+      "description": "Definition of a wrapper that implements one or more quality metrics.",
+      "properties": {
+        "wrapper_id": {
+          "type": "string",
+          "examples": [
+            "vmaf_tool",
+            "compare_tool"
+          ]
+        },
+        "wrapper_file": {
+          "type": "string",
+          "examples": [
+            "vmaf_tool_wrapper",
+            "compare_tool_wrapper"
+          ]
+        },
+        "wrapper_name": {
+          "type": "string",
+          "examples": [
+            "VMAFMetrics",
+            "CompareMetrics"
+          ]
+        },
+        "short_name": {
+          "type": "string",
+          "examples": [
+            "vmaf",
+            "compare"
+          ]
+        },
+        "raw_type": {
+          "type": "string",
+          "examples": [
+            "yuv",
+            "ppm"
+          ]
+        },
+        "kwargs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "examples": [
+            {
+              "vmaf_executable_path": "${base-path}/../temporary/vmaf_tool"
+            }
+          ]
+        }
+      },
+      "required": [
+        "wrapper_id",
+        "wrapper_file",
+        "wrapper_name",
+        "short_name",
+        "raw_type"
+      ]
+    }
+  }
+}

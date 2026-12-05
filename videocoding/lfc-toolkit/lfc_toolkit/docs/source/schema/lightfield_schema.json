@@ -1,0 +1,183 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "LightField Dataset",
+    "description": "Schema for light field dataset metadata",
+    "type": "object",
+    "properties": {
+        "name": {
+            "type": "string",
+            "description": "Unique name identifying the light field dataset",
+            "examples": [
+                "Danger_de_Mort",
+                "Bikes",
+                "tarot"
+            ]
+        },
+        "category": {
+            "type": "string",
+            "description": "Type of light field capture system",
+            "examples": [
+                "lenslets",
+                "hdcas"
+            ]
+        },
+        "original-format": {
+            "type": "string",
+            "description": "File format of the source images",
+            "examples": [
+                "ppm",
+                "png",
+                "yuv"
+            ]
+        },
+        "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Download URL for the dataset archive",
+            "examples": [
+                "https://plenodb.jpeg.org/lf/pleno_lf/Danger_de_Mort.zip",
+                "https://plenodb.jpeg.org/lf/pleno_lf/Bikes.zip"
+            ]
+        },
+        "target-rates": {
+            "type": "array",
+            "items": {
+                "type": "number",
+                "minimum": 0
+            },
+            "description": "Target bitrates for encoding (used with hdcas)",
+            "examples": [
+                [
+                    0.005,
+                    0.02,
+                    0.1,
+                    0.75
+                ]
+            ]
+        },
+        "original-size": {
+            "type": "object",
+            "description": "Original dimensions before any processing",
+            "properties": {
+                "view-height": {
+                    "type": "integer",
+                    "examples": [
+                        434,
+                        1024
+                    ]
+                },
+                "view-width": {
+                    "type": "integer",
+                    "examples": [
+                        625,
+                        1024
+                    ]
+                },
+                "number-of-rows": {
+                    "type": "integer",
+                    "examples": [
+                        15,
+                        17
+                    ]
+                },
+                "number-of-columns": {
+                    "type": "integer",
+                    "examples": [
+                        15,
+                        17
+                    ]
+                }
+            },
+            "required": [
+                "view-height",
+                "view-width",
+                "number-of-rows",
+                "number-of-columns"
+            ]
+        },
+        "pre-processing": {
+            "type": "object",
+            "description": "Optional preprocessing steps applied. For example, in Set2 2K sub, views were subsampled (step_width=3, step-height=2) and renamed for encoder compatibility.\n\nOriginal view filenames:\n002_000, 005_000, ..., 095_000, 098_000\n002_002, 005_002, ..., 098_002\n...\n002_020, 005_020, ..., 098_020\n\nRenamed to (JPLM-compatible):\n000_000, 001_000, ..., 031_000, 032_000\n000_001, 001_001, ..., 032_001\n...\n000_010, 001_010, ..., 032_010",
+            "properties": {
+                "resize": {
+                    "type": "object",
+                    "properties": {
+                        "initial-width": {
+                            "type": "integer",
+                            "examples": [
+                                2
+                            ]
+                        },
+                        "initial-height": {
+                            "type": "integer",
+                            "examples": [
+                                2
+                            ]
+                        },
+                        "step_width": {
+                            "type": "integer",
+                            "examples": [
+                                3
+                            ]
+                        },
+                        "step-height": {
+                            "type": "integer",
+                            "examples": [
+                                2
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "encode-size": {
+            "type": "object",
+            "description": "Dimensions used during encoding",
+            "properties": {
+                "view-height": {
+                    "type": "integer",
+                    "examples": [
+                        434,
+                        1024
+                    ]
+                },
+                "view-width": {
+                    "type": "integer",
+                    "examples": [
+                        625,
+                        1024
+                    ]
+                },
+                "number-of-rows": {
+                    "type": "integer",
+                    "examples": [
+                        11,
+                        17
+                    ]
+                },
+                "number-of-columns": {
+                    "type": "integer",
+                    "examples": [
+                        11,
+                        17
+                    ]
+                }
+            },
+            "required": [
+                "view-height",
+                "view-width",
+                "number-of-rows",
+                "number-of-columns"
+            ]
+        }
+    },
+    "required": [
+        "name",
+        "category",
+        "original-format",
+        "url",
+        "original-size",
+        "encode-size"
+    ],
+    "additionalProperties": false
+}

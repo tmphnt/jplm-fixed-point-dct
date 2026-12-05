@@ -1,0 +1,26 @@
+{
+  "name": "set2",
+  "category": "hdcas",
+  "original-format": "ppm",
+  "url": "https://plenodb.jpeg.org/lf/pleno_lf/set2.zip",
+  "original-size": {
+    "view-height": 1080,
+    "view-width": 1920,
+    "number-of-rows": 21,
+    "number-of-columns": 101
+  },
+  "pre-processing": {
+    "resize": {
+      "initial-width": 2,
+      "initial-height": 0,
+      "step_width": 3,
+      "step-height": 2
+    }
+  },
+  "encode-size": {
+    "view-height": 1080,
+    "view-width": 1920,
+    "number-of-rows": 11,
+    "number-of-columns": 33
+  }
+}

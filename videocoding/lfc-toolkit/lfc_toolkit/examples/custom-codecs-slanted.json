@@ -1,0 +1,51 @@
+{
+    "custom-codecs-declaration": {
+        "slanted-parallel-jplm": {
+            "wrapper_file": "src.codecwrappers.jplm_wrapper",
+            "wrapper_name": "JPLMWrapper",
+            "kwargs": {
+                "json_configuration_path": "${base-path}/../temporary/slanted-parallel-jplm/cfg/part2/Slanted4DTransformMode"
+            },
+            "repetitions": 1,
+            "force_encoding": true,
+            "repository": "git@gitlab.com:eclufsc/light-field-coding/slanted-parallel-jplm.git",
+            "tag": "slant",
+            "path": "${base-path}/../temporary/slanted_parallel-jplm",
+            "log": "execution_log_slanted_parallel_jplm.json",
+            "build_options": ["-DCMAKE_BUILD_TYPE=Release"],
+            "cmake_path": "..",
+            "results": "${base-path}/../temporary/results/slanted_parallel_jplm_results",
+            "encoded_extension": "jpl",
+            "raw_type": "pgx",
+            "rd_preferences": {
+                "title": "Slanted Parallel JPLM",
+                "color": "blueviolet",
+                "marker": "x"
+            }
+        }, 
+        "mule-slanted": {
+            "wrapper_file": "examples.codecwrappers.mule_slanted_wrapper",
+            "wrapper_name": "MuleSlantedWrapper",
+            "repository": "https://github.com/murilotet/muleslant.git",
+            "tag": "main",
+            "path": "${base-path}/../temporary/mule-slanted",
+            "log": "execution_log_mule_slanted.json",
+            "build_tool": "make",
+            "build_options": ["install"],
+            "build_path": "build",
+            "cmake_path": "..",
+            "raw_type": "ppm",
+            "encoded_extension": "comp",
+            "kwargs": {
+                "json_configuration_path": "/data/slanted_results/codecs/slanted-parallel-jplm/cfg/part2/Slanted4DTransformMode"
+            },
+            "keep_decoded": [],
+            "force_encoding": true,
+            "rd_preferences": {
+                "title": "MuLE Slanted",
+                "color": "brown",
+                "marker": "^"
+            }
+        }
+    }
+}

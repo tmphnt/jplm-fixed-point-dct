@@ -1,0 +1,7 @@
+{
+    "ctc-target-rates-file": "${base-path}/../data/ctc_configurations/ctc_target_rates.json",
+    "ctc-lightfield-configuration-files": "${base-path}/../data/ctc_configurations/lightfields",
+    "ctc-conversions-checksums": "${base-path}/../data/ctc_configurations/checksums",
+    "codecs-configuration-file": "${base-path}/../data/codecs.json",
+    "quality-metrics-configuration-file": "${base-path}/../data/quality.json"
+}

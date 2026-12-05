@@ -1,0 +1,73 @@
+{
+    "ctc-codecs-declaration": {
+        "jplm": {
+            "wrapper_file": "jplm_wrapper",
+            "wrapper_name": "JPLMWrapper",
+            "repository": "https://gitlab.com/wg1/jpeg-pleno-refsw.git",
+            "tag": "v3.0.0-m112",
+            "path": "${base-path}/../temporary/jpeg-pleno-refsw",
+            "log": "execution_log_jplm.json",
+            "clear_log": true,
+            "build_options": [
+                "-DCMAKE_BUILD_TYPE=Release",
+                "-DBIT_STUFFING_WG1M109068=ON"
+            ],
+            "force_building": true,
+            "cmake_path": "..",
+            "force_encoding": true,
+            "results": "${base-path}/../temporary/results/jplm_results",
+            "encoded_extension": "jpl",
+            "raw_type": "pgx",
+            "decoded_conversions": [
+                "yuv",
+                "ppm"
+            ],
+            "keep_decoded": [
+                "pgx"
+            ],
+            "repetitions": 1,
+            "rd_preferences": {
+                "title": "JPLM (v3.0.0-m112)",
+                "color": "blue",
+                "marker": "o"
+            }
+        },
+        "x265": {
+            "wrapper_file": "x265_wrapper",
+            "wrapper_name": "x265Wrapper",
+            "kwargs": {
+                "fps": 30,
+                "tune_metric": "psnr",
+                "bpp_to_actual_kbps_map_path": "${base-path}/../data/x265_target_kbps.json"
+            },
+            "repository": "https://bitbucket.org/multicoreware/x265_git.git",
+            "tag": "4.0",
+            "path": "${base-path}/../temporary/x265_git",
+            "log": "execution_log_x265_anchor.json",
+            "clear_log": true,
+            "build_options": [
+                "-DCMAKE_BUILD_TYPE=Release",
+                "-DHIGH_BIT_DEPTH=ON"
+            ],
+            "force_building": true,
+            "cmake_path": "../source",
+            "force_encoding": true,
+            "results": "${base-path}/../temporary/results/x265_anchor_results",
+            "encoded_extension": "h265",
+            "raw_type": "yuv",
+            "decoded_conversions": [
+                "pgx",
+                "ppm"
+            ],
+            "keep_decoded": [
+                "yuv"
+            ],
+            "repetitions": 1,
+            "rd_preferences": {
+                "title": "x265 (v4.0)",
+                "color": "red",
+                "marker": "x"
+            }
+        }
+    }
+}

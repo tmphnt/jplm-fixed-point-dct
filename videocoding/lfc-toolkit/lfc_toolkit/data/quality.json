@@ -1,0 +1,96 @@
+{
+    "quality": {
+        "metrics": {
+            "psnr_y": {
+                "name": "PSNR Y",
+                "label": "PSNR_Y",
+                "tex_label": "$\\text{PSNR}_\\text{Y}$",
+                "description": "Peak Signal-to-Noise Ratio of the Y channel.",
+                "unit": "dB",
+                "quality-wrapper": "vmaf_tool"
+            },
+            "float_ssim": {
+                "name": "SSIM",
+                "label": "SSIM",
+                "tex_label": "$\\text{SSIM}$",
+                "unit": "",
+                "quality-wrapper": "vmaf_tool"
+            },
+            "vmaf": {
+                "name": "VMAF",
+                "label": "VMAF",
+                "tex_label": "$\\text{VMAF}$",
+                "unit": "",
+                "quality-wrapper": "vmaf_tool"
+            },
+            "psnr_cb": {
+                "name": "PSNR Cb",
+                "label": "PSNR_U",
+                "tex_label": "$\\text{PSNR}_\\text{Cb}$",
+                "quality-wrapper": "vmaf_tool",
+                "convert-log": false
+            },
+            "psnr_cr": {
+                "name": "PSNR Cr",
+                "label": "PSNR_V",
+                "tex_label": "$\\text{PSNR}_\\text{Cr}$",
+                "quality-wrapper": "vmaf_tool"
+            }
+        },
+        "bd-adjusted-metrics": {
+            "float_ssim_db": {
+                "name": "SSIM dB",
+                "label": "-10{\\times}log_{10}(1-SSIM)",
+                "tex_label": "$\\text{SSIM}_\\text{dB}$",
+                "unit": "dB",
+                "origin": "float_ssim",
+                "adjustment_for_bd": "ssim_adjustment_for_bd",
+                "pooling-first": true
+            },
+            "vmaf_db": {
+                "name": "VMAF dB",
+                "label": "-10{\\times}log_{10}(1-\\frac{VMAF}{100})",
+                "tex_label": "$\\text{VMAF}_\\text{dB}$",
+                "unit": "dB",
+                "origin": "vmaf",
+                "adjustment_for_bd": "vmaf_adjustment_for_bd",
+                "pooling-first": true
+            }
+        },
+        "weighted-metrics": {
+            "psnr_yuv_average": {
+                "name": "PSNR YUV",
+                "label": "\\frac{PSNR_Y+PSNR_U+PSNR_V}{3}",
+                "tex_label": "$\\text{PSNR}_\\text{YCbCr}$",
+                "unit": "dB",
+                "metrics": [
+                    "psnr_y",
+                    "psnr_cb",
+                    "psnr_cr"
+                ]
+            },
+            "psnr_yuv_weighted": {
+                "name": "PSNR YUV",
+                "label": "\\frac{6{\\times}PSNR_Y+PSNR_U+PSNR_V}{8}",
+                "tex_label": "$\\text{PSNR}_\\text{YCbCr}$",
+                "unit": "dB",
+                "weights": {
+                    "psnr_y": 6,
+                    "psnr_cb": 1,
+                    "psnr_cr": 1
+                }
+            }
+        },
+        "wrappers": {
+            "vmaf_tool": {
+                "wrapper_file": "vmaf_tool_wrapper",
+                "wrapper_name": "VMAFMetrics",
+                "short_name": "vmaf",
+                "raw_type": "yuv",
+                "kwargs": {
+                    "vmaf_executable_path": "${base-path}/../temporary/vmaf_tool"
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "ctc-target-rates-for-lenslets": [
+        0.015,
+        0.03,
+        0.12,
+        0.3,
+        0.96
+    ],
+    "ctc-target-rates-for-hdcas": [
+        0.005,
+        0.0075,
+        0.015,
+        0.03,
+        0.12
+    ]
+}

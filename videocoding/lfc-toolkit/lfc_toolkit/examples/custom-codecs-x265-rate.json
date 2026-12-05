@@ -1,0 +1,39 @@
+{
+    "custom-codecs-declaration": {
+        "x265-rate-control": {
+            "wrapper_file": "examples.codecwrappers.x265_rate_control_wrapper",
+            "wrapper_name": "x265RateControlWrapper",
+            "kwargs": {
+                "fps": 30,
+                "tune_metric": "psnr",
+                "precision": 0.01,
+                "max_iterations": 40
+            },
+            "decode": false,
+            "repository": "https://bitbucket.org/multicoreware/x265_git.git",
+            "tag": "4.0",
+            "path": "${base-path}/../temporary/x265_git",
+            "log": "execution_log_x265_rate_control.json",
+            "build_options": [
+                "-DCMAKE_BUILD_TYPE=Debug",
+                "-DHIGH_BIT_DEPTH=ON"
+            ],
+            "cmake_path": "../source",
+            "results": "${base-path}/../temporary/results/x265_rate_control_results",
+            "encoded_extension": "h265",
+            "raw_type": "yuv",
+            "decoded_conversions": [
+                "pgx",
+                "ppm"
+            ],
+            "keep_decoded": [
+                "yuv"
+            ],
+            "rd_preferences": {
+                "title": "x265 (RC)",
+                "color": "red",
+                "marker": "+"
+            }
+        }
+    }
+}

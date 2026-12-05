@@ -1,0 +1,25 @@
+{
+  "name": "greek",
+  "category": "synthetics",
+  "original-format": "ppm",
+  "url": "https://plenodb.jpeg.org/lf/pleno_lf/greek.zip",
+  "original-size": {
+    "view-height": 512,
+    "view-width": 512,
+    "number-of-rows": 9,
+    "number-of-columns": 9
+  },
+  "encode-size": {
+    "view-height": 512,
+    "view-width": 512,
+    "number-of-rows": 9,
+    "number-of-columns": 9
+  },
+  "target-rates": [
+    0.005,
+    0.0075,
+    0.015,
+    0.03,
+    0.12
+  ]
+}

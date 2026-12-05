@@ -1,0 +1,107 @@
+{
+    "aliases": {
+        "raw-path": "/data/raw",
+        "ce-path": "/data/ce"
+    },
+    "lightfields": {
+        "ctc": [
+            "Bikes",
+            "Danger_de_Mort",
+            "Fountain_Vincent2",
+            "Stone_Pillars_Outside",
+            "greek",
+            "sideboard",
+            "tarot",
+            "set2",
+            "poznanlab1_TAU"
+        ],
+        "other": []
+    },
+    "other-lightfield-configuration-files": [
+        "/dev/null"
+    ],
+    "other-quality-metrics-configuration-files": [
+        "${base-path}/../examples/custom-metrics-compare.json"
+    ],
+    "raw_paths": {
+        "ppm-download": "${raw-path}/PPM",
+        "ppm": "${ce-path}/PPM_lenslets_11x11",
+        "yuv": "${ce-path}/RAW/lightfields/YUV/serpentine",
+        "yuv_check": "${ce-path}/RAW/lightfields/YUV_check/serpentine",
+        "pgx": "${ce-path}/RAW/lightfields/PGX"
+    },
+    "ignore-ssl-for-download": true,
+    "codecs": {
+        "run": [
+            "jplm",
+            "x265"
+        ],
+        "use-docker-for-build": true,
+        "configuration": {
+            "jplm": {
+                "path": "${ce-path}/codecs/jpeg-pleno-refsw",
+                "results": "${ce-path}/results/jplm_results",
+                "decoded_conversions": [],
+                "keep_decoded": [
+                    "pgx"
+                ]
+            },
+            "x265": {
+                "path": "${ce-path}/codecs/x265_git",
+                "results": "${ce-path}/results/x265_results",
+                "decoded_conversions": [
+                    "ppm",
+                    "pgx"
+                ],
+                "keep_decoded": [
+                    "yuv"
+                ]
+            }
+        }
+    },
+    "rd_plots": [
+        {
+            "path": "${ce-path}/results/rd_plots",
+            "format": "pdf",
+            "anchor": "x265",
+            "generate_json": true,
+            "legend_position": "best",
+            "legend_outside": true,
+            "metrics": [
+                "psnr_y",
+                "psnr_yuv_weighted",
+                "float_ssim_db",
+                "vmaf_db"
+            ],
+            "figure_size": [
+                6,
+                4
+            ],
+            "bpp_logscale": true,
+            "interpolation": 100
+        }
+    ],
+    "quality_heatmaps": {
+        "path": "${ce-path}/results/heatmaps",
+        "format": "pdf",
+        "show_values": false,
+        "metrics": [
+            "psnr_y",
+            "psnr_yuv_weighted",
+            "float_ssim_db",
+            "vmaf_db"
+        ]
+    },
+    "bd_reports": {
+        "bd_results_path": "${ce-path}/results/bd_reports",
+        "table_formats": [
+            "text",
+            "csv"
+        ],
+        "print_text": true
+    },
+    "logs": {
+        "yuv_and_pgx_from_ppm": "${ce-path}/execution_yuv_and_pgx_from_ppm.json"
+    },
+    "remove_yuv_from_pgx_after_check": true
+}

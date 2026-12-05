@@ -1,0 +1,73 @@
+[project]
+name = "lfc_toolkit"
+version = "1.0.0"
+description = "The Light Field Coding Toolkit is a tool used to automate the process of encoding, decoding and quality metrics computation of Light Fields."
+readme = "README.md"
+authors = [
+    { name = "Ismael Seidel", email = "ismaelseidel@gmail.com" },
+    { name = "Leonardo de Sousa Marques", email = "leosouzaam@hotmail.com" },
+    { name = "André Fernandes", email = "fpf.andre@gmail.com" },
+    { name = "Carla Pagliari", email = "carla.pagliari@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "bjontegaard==1.3.0",
+    "certifi==2025.1.31",
+    "charset-normalizer==3.4.1",
+    "contourpy==1.3.1",
+    "cycler==0.12.1",
+    "fonttools==4.56.0",
+    "gitdb==4.0.12",
+    "gitpython==3.1.44",
+    "idna==3.10",
+    "kiwisolver==1.4.8",
+    "matplotlib==3.10.0",
+    "myst-parser>=4.0.1",
+    "numpy==2.2.2",
+    "packaging==24.2",
+    "pillow==11.1.0",
+    "prettytable==3.16.0",
+    "psutil==6.1.1",
+    "pyparsing==3.2.1",
+    "python-dateutil==2.9.0.post0",
+    "requests==2.32.3",
+    "scipy==1.15.1",
+    "six==1.17.0",
+    "smmap==5.0.2",
+    "sphinx>=8.1.3",
+    "sphinx-rtd-theme>=3.1.0",
+    "tqdm==4.67.1",
+    "urllib3==2.3.0",
+    "yuvio==1.4.1",
+]
+
+[project.optional-dependencies]
+docs = [
+    "click==8.1.8",
+    "dataclasses-json==0.6.7",
+    "Jinja2==3.1.5",
+    "json-schema-for-humans==1.3.4",
+    "markdown2==2.5.3",
+    "MarkupSafe==3.0.2",
+    "marshmallow==3.26.1",
+    "mypy-extensions==1.0.0",
+    "Pygments==2.19.1",
+    "pytz==2025.1",
+    "PyYAML==6.0.2",
+    "typing-inspect==0.9.0",
+    "typing_extensions==4.12.2",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project.scripts]
+lfc-toolkit = "lfc_toolkit.src.cli:main"
+lfc-codecs = "lfc_toolkit.src.run_codecs:main"
+lfc-convert = "lfc_toolkit.src.yuv_and_pgx_from_ppm:main"
+lfc-metrics = "lfc_toolkit.src.compute_quality_metrics:main"
+lfc-rd-plots = "lfc_toolkit.src.generate_rd_plots:main"
+lfc-bd-report = "lfc_toolkit.src.generate_bd_report:main"
+lfc-heatmaps = "lfc_toolkit.src.generate_heatmaps:main"
+lfc-doc = "doc.generate_documentation:main"
