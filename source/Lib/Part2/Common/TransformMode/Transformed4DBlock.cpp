@@ -39,6 +39,7 @@
  */
 
 #include "Transformed4DBlock.h"
+#include "Lib/Part2/Common/TransformMode/Padding.h"
 
 
 bool Transformed4DBlock::operator==(const Block4D& block) const {
@@ -94,7 +95,7 @@ Transformed4DBlock::Transformed4DBlock(const Block4D& block, double scaling_fact
     const std::tuple<double, double, double, double> transform_gains =
         std::make_tuple(1.0, 1.0, 1.0, 1.0))
     : Transformed4DBlock(block) {
-  do_4d_transform(block.mPixelData, 1.0/scaling_factor, coefficients, transform_gains);
+  do_4d_transform(block.mPixelData, 1.0/scaling_factor, true, coefficients, transform_gains);
 }
 
 
@@ -113,13 +114,13 @@ Block4D Transformed4DBlock::inverse(double scaling_factor,
         coefficients,
     const std::tuple<double, double, double, double> transform_gains =
         std::make_tuple(1.0, 1.0, 1.0, 1.0)) {
-  do_4d_transform(mPixelData, scaling_factor, coefficients, transform_gains);
+  do_4d_transform(mPixelData, scaling_factor, false, coefficients, transform_gains);
   return Block4D(length, mPixelData);
 }
 
 
 std::vector<double> Transformed4DBlock::generic_4d_separable_transform_in_1d(const std::vector<double>& src_data,
-    double weight, const double* coefficients, 
+    double weight, bool forward, const double* coefficients, 
     std::size_t max_a, std::size_t max_b, std::size_t max_c, std::size_t max_d, 
     std::size_t stride_a, std::size_t stride_b, std::size_t stride_c, std::size_t stride_d) const {
 
@@ -128,6 +129,7 @@ std::vector<double> Transformed4DBlock::generic_4d_separable_transform_in_1d(con
 
   auto temp_initial = temp_double.data();
   auto temp_end = temp_initial + max_d;
+  const bool use_padding = PaddingManager::enabled && (max_d & (max_d - 1)) != 0;
 
   auto total_a_stride = 0;
   for (std::size_t a = 0; a < max_a; ++a) {
@@ -142,6 +144,12 @@ std::vector<double> Transformed4DBlock::generic_4d_separable_transform_in_1d(con
         auto dest_ptr = output_buffer.data() + stride;
 
         copy_values_to_temp(src_ptr, stride_d, max_d);
+
+        if (use_padding) {
+          PaddingManager::transform(temp_initial, dest_ptr, max_d, weight, stride_d, forward);
+          stride += stride_c;
+          continue;
+        }
 
         for (std::size_t d = 0; d < max_d; ++d) {
           //when std::transform_reduce is available, it should be possible to
@@ -167,7 +175,7 @@ std::vector<double> Transformed4DBlock::generic_4d_separable_transform_in_1d(con
 }
 
 
-void Transformed4DBlock::do_4d_transform(const std::vector<block4DElementType>& src_data, double scaling_factor, 
+void Transformed4DBlock::do_4d_transform(const std::vector<block4DElementType>& src_data, double scaling_factor, bool forward,
     const std::tuple<const double*, const double*, const double*, const double*> coefficients,
     const std::tuple<double, double, double, double> transform_weights) {
 
@@ -185,7 +193,7 @@ void Transformed4DBlock::do_4d_transform(const std::vector<block4DElementType>& 
 
   // //U, V, S, T
   buffer = std::move(generic_4d_separable_transform_in_1d(buffer, //using this function avoids performing an extra memcpy
-      std::get<LF::U>(transform_weights), std::get<LF::U>(coefficients),
+      std::get<LF::U>(transform_weights), forward, std::get<LF::U>(coefficients),
       length.get_t(), length.get_s(), length.get_v(), length.get_u(),  //max vals
       stride_t,  //stride_a
       stride_s,  //stride_b
@@ -194,7 +202,7 @@ void Transformed4DBlock::do_4d_transform(const std::vector<block4DElementType>& 
   ));
 
   buffer = std::move(generic_4d_separable_transform_in_1d(buffer, 
-      std::get<LF::V>(transform_weights), std::get<LF::V>(coefficients),
+      std::get<LF::V>(transform_weights), forward, std::get<LF::V>(coefficients),
       length.get_t(), length.get_s(), length.get_u(), length.get_v(),
       stride_t,  //stride_a
       stride_s,  //stride_b
@@ -203,7 +211,7 @@ void Transformed4DBlock::do_4d_transform(const std::vector<block4DElementType>& 
   ));
 
   buffer = std::move(generic_4d_separable_transform_in_1d(buffer, 
-      std::get<LF::S>(transform_weights), std::get<LF::S>(coefficients),
+      std::get<LF::S>(transform_weights), forward, std::get<LF::S>(coefficients),
       length.get_t(), length.get_v(), length.get_u(), length.get_s(),
       stride_t,  //stride_a
       stride_v,  //stride_b
@@ -212,7 +220,7 @@ void Transformed4DBlock::do_4d_transform(const std::vector<block4DElementType>& 
   ));
 
   buffer = std::move(generic_4d_separable_transform_in_1d(buffer, 
-      std::get<LF::T>(transform_weights), std::get<LF::T>(coefficients),
+      std::get<LF::T>(transform_weights), forward, std::get<LF::T>(coefficients),
       length.get_s(), length.get_v(), length.get_u(), length.get_t(),
       stride_s,  //stride_a
       stride_v,  //stride_b

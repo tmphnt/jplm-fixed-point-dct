@@ -57,6 +57,7 @@
 #pragma GCC diagnostic pop
 
 #include "Lib/Part2/Common/TransformMode/BorderBlocksPolicy.h"
+#include "Lib/Part2/Common/TransformMode/Padding.h"
 #include "Lib/Part2/Common/TransformMode/JPLM4DTransformModeLightFieldCodec.h"
 #include "Lib/Part2/Common/TransformMode/LightFieldConfigurationMarkerSegment.h"
 #include "Lib/Part2/Common/TransformMode/ColourComponentScalingMarkerSegment.h"
@@ -65,7 +66,6 @@
 #include "Lib/Part2/Encoder/TransformMode/JPLMEncoderConfigurationLightField4DTransformMode.h"
 #include "Lib/Part2/Encoder/TransformMode/TransformPartition.h"
 #include "Lib/Part2/Encoder/TransformMode/Report4DTransformMode.h"
-
 
 
 template<typename PelType = uint16_t>
@@ -420,7 +420,7 @@ class JPLM4DTransformModeLightFieldEncoder
             {transform_mode_encoder_configuration
                     ->get_maximal_transform_sizes()},  //block_dimension,
             transform_mode_encoder_configuration->get_max_bitplanes(),  //max_bitplane
-            is_truncated(),
+            uint8_t(transform_mode_encoder_configuration->get_border_blocks_policy()),
             !transform_mode_encoder_configuration->get_forced_max_bitplanes()// compute max bitplane
             ),
         reporter(
@@ -439,6 +439,10 @@ class JPLM4DTransformModeLightFieldEncoder
 
     this->ref_to_lightfield.initialize_extension_lengths(this->block_4d_dimension);
     this->ref_to_lightfield.set_border_blocks_policy(get_border_blocks_policy());
+    PaddingManager::use_order = get_border_blocks_policy() != BorderBlocksPolicy::power_of_2_unordered;
+    PaddingManager::use_composite = transform_mode_encoder_configuration->get_composite_padding();
+    PaddingManager::enabled = get_border_blocks_policy() == BorderBlocksPolicy::power_of_2_ordered ||
+                              get_border_blocks_policy() == BorderBlocksPolicy::power_of_2_unordered;
 
     this->initialize_scc();
 

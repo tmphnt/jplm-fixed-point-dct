@@ -92,7 +92,6 @@ protected:
   }
 
 
-
   virtual ~LightFieldTransformMode() = default;
 
 
@@ -124,8 +123,6 @@ protected:
         [&value, block_size] { return value += block_size; });
     return positions;
   }
-
-
 
 
 void initialize_extension_lengths(const LightfieldDimension<uint32_t>& block_4d_dimension) {
@@ -198,7 +195,7 @@ void initialize_extension_lengths(const LightfieldDimension<uint32_t>& block_4d_
 
 
     // const auto& boder_blocks_policy = this->get_border_blocks_policy();
-    if (border_blocks_policy == BorderBlocksPolicy::truncate) {
+    if (border_blocks_policy != BorderBlocksPolicy::padding) {
       if (std::get<0>(extends_in_direction)) {
         t_sizes.back() = LF_T % BLOCK_SIZE_t;
       }
@@ -337,10 +334,10 @@ Block4D LightFieldTransformMode<T>::get_block_4D_from(const int channel,
     //TODO: check the need for this ifdef...
 #ifdef _WIN32
     LightfieldCoordinate<int> c(
-        last_valid_t, last_valid_s, last_valid_v, last_valid_u);
+        last_valid_t - 1, last_valid_s - 1, last_valid_v - 1, last_valid_u - 1);
     block.extend(c);
 #else
-    block.extend({last_valid_t, last_valid_s, last_valid_v, last_valid_u});
+    block.extend({last_valid_t - 1, last_valid_s - 1, last_valid_v - 1, last_valid_u - 1});
 #endif
   }
 

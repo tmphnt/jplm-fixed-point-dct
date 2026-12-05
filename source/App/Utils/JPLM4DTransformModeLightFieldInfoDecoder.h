@@ -423,9 +423,21 @@ class JPLM4DTransformModeLightFieldInfoDecoder
         lightfield_configuration_marker_segment
             .get_ref_to_lightfield_dimension();
 
-    if (!lightfield_configuration_marker_segment.get_truncate_flag()) {
-      border_blocks_policy = BorderBlocksPolicy::padding;
+    switch (lightfield_configuration_marker_segment.get_border_blocks_policy()) {
+      case 0:
+        border_blocks_policy = BorderBlocksPolicy::padding;
+        break;
+      case 1:
+        border_blocks_policy = BorderBlocksPolicy::truncate;
+        break;
+      case 2:
+        border_blocks_policy = BorderBlocksPolicy::power_of_2_ordered;
+        break;
+      case 3:
+        border_blocks_policy = BorderBlocksPolicy::power_of_2_unordered;
+        break;
     }
+
 
     if (transform_mode_decoder_configuration->is_verbose()) {
       std::cout << "superior_bit_plane: "

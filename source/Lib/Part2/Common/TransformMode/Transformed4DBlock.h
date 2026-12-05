@@ -75,7 +75,7 @@ class Transformed4DBlock : public Block4D {
 
 
   //weight is scale
-  std::vector<double> generic_4d_separable_transform_in_1d(const std::vector<double>& src_data, double weight, const double* coefficients, 
+  std::vector<double> generic_4d_separable_transform_in_1d(const std::vector<double>& src_data, double weight, bool forward, const double* coefficients, 
       std::size_t max_a, std::size_t max_b, std::size_t max_c, std::size_t max_d, 
       std::size_t stride_a, std::size_t stride_b, std::size_t stride_c, std::size_t stride_d) const;
 
@@ -84,7 +84,7 @@ class Transformed4DBlock : public Block4D {
   Transformed4DBlock(const Block4D& block);
 
 
-  void do_4d_transform(const std::vector<block4DElementType>& src_data, double scaling_factor, 
+  void do_4d_transform(const std::vector<block4DElementType>& src_data, double scaling_factor, bool forward,
       const std::tuple<const double*, const double*, const double*, const double*> coefficients,
       const std::tuple<double, double, double, double> transform_weights = std::make_tuple(1.0, 1.0, 1.0, 1.0));
 

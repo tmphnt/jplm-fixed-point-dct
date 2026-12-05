@@ -46,6 +46,7 @@
 #include <omp.h>
 #include "Lib/Common/Decoder/JPLMDecoderConfiguration.h"
 #include "Lib/Common/Boxes/Generic/ContiguousCodestreamCodeInMemory.h"
+#include "Lib/Part2/Common/TransformMode/Padding.h"
 #include "Lib/Part2/Common/Boxes/JpegPlenoLightFieldBox.h"
 #include "Lib/Part2/Common/LightfieldIOConfiguration.h"
 #include "Lib/Part2/Common/TransformMode/JPLM4DTransformModeLightFieldCodec.h"
@@ -432,9 +433,23 @@ class JPLM4DTransformModeLightFieldDecoder
         lightfield_configuration_marker_segment
             .get_ref_to_lightfield_dimension();
 
-    if (!lightfield_configuration_marker_segment.get_truncate_flag()) {
-      border_blocks_policy = BorderBlocksPolicy::padding;
+    switch (lightfield_configuration_marker_segment.get_border_blocks_policy()) {
+      case 0:
+        border_blocks_policy = BorderBlocksPolicy::padding;
+        break;
+      case 1:
+        border_blocks_policy = BorderBlocksPolicy::truncate;
+        break;
+      case 2:
+        border_blocks_policy = BorderBlocksPolicy::power_of_2_ordered;
+        break;
+      case 3:
+        border_blocks_policy = BorderBlocksPolicy::power_of_2_unordered;
+        break;
     }
+    PaddingManager::use_order = border_blocks_policy != BorderBlocksPolicy::power_of_2_unordered;
+    PaddingManager::enabled = border_blocks_policy == BorderBlocksPolicy::power_of_2_ordered ||
+                              border_blocks_policy == BorderBlocksPolicy::power_of_2_unordered;
 
     if (transform_mode_decoder_configuration->is_verbose()) {
       std::cout << "superior_bit_plane: "

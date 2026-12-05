@@ -46,6 +46,8 @@
 enum class BorderBlocksPolicy : uint8_t {
   padding = 0,
   truncate = 1,
+  power_of_2_ordered = 2,
+  power_of_2_unordered = 3,
 };
 
 #endif /* end of include guard: JPLM_LIB_PART2_COMMON_TRANSFORMMODE_BORDERBLOCKSPOLICY_H__ */

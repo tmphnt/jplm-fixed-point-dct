@@ -89,7 +89,7 @@ class LightFieldConfigurationMarkerSegment {
   // uint32_t number_of_4d_blocks; //!< N_4D;
   LightfieldDimension<uint32_t> block_dimension;  //!< BLOCK-SIZE_ (t, s, v, u)
   std::vector<uint8_t> max_bitplane;
-  bool truncate;  //!< TRNC
+  uint8_t border_blocks_policy;  //!< TRNC
 
 
  public:
@@ -97,10 +97,10 @@ class LightFieldConfigurationMarkerSegment {
       const LightfieldDimension<uint32_t>& lightfield_dimension,
       const std::vector<ComponentSsizParameter>& Ssiz,
       const LightfieldDimension<uint32_t>& block_dimension,
-      const std::vector<uint8_t>& max_bitplane, bool truncate, bool compute_max_bitplane = false)
+      const std::vector<uint8_t>& max_bitplane, uint8_t border_blocks_policy, bool compute_max_bitplane = false)
       : lightfield_dimension(lightfield_dimension), Ssiz_vector(Ssiz),
         block_dimension(block_dimension), max_bitplane(max_bitplane),
-        truncate(truncate) {
+        border_blocks_policy(border_blocks_policy) {
     if (compute_max_bitplane) {
       set_max_bitplanes_maximum_values();
     }
@@ -140,7 +140,7 @@ class LightFieldConfigurationMarkerSegment {
   uint8_t get_max_bitdepth_at_channel(const std::size_t channel);
 
 
-  bool get_truncate_flag() const;
+  uint8_t get_border_blocks_policy() const;
 
 
   std::vector<std::byte> get_bytes() const;
@@ -170,7 +170,7 @@ class LightFieldConfigurationMarkerSegment {
     oss << "BLOCK-SIZE_s: " << block_dimension.get_s() << " | ";
     oss << "BLOCK-SIZE_v: " << block_dimension.get_v() << " | ";
     oss << "BLOCK-SIZE_u: " << block_dimension.get_u() << " | ";
-    oss << "TRUNC: " << truncate << " |" << std::endl;
+    oss << "BORDER_BLOCKS_POLICY: " << border_blocks_policy << " |" << std::endl;
     return oss.str();
   }
 };

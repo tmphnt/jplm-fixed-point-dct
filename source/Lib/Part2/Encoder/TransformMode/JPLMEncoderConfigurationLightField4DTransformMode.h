@@ -94,6 +94,7 @@ class JPLMEncoderConfigurationLightField4DTransformMode
   double lambda = 1000.0;
 
   BorderBlocksPolicy border_policy = BorderBlocksPolicy::truncate;
+  bool composite_padding = false;
 
   double transform_scale_t = 1.0;
   double transform_scale_s = 1.0;
@@ -159,6 +160,8 @@ class JPLMEncoderConfigurationLightField4DTransformMode
 
 
   BorderBlocksPolicy get_border_blocks_policy();
+
+  bool get_composite_padding() const noexcept;
 
 
   bool show_error_estimate() const noexcept;

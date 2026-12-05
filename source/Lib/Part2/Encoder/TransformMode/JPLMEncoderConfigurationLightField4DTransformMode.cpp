@@ -176,6 +176,11 @@ JPLMEncoderConfigurationLightField4DTransformMode::get_border_blocks_policy() {
 }
 
 
+bool JPLMEncoderConfigurationLightField4DTransformMode::get_composite_padding() const noexcept {
+  return composite_padding;
+}
+
+
 void JPLMEncoderConfigurationLightField4DTransformMode::init_transform_size() {
   IntraView transform_size_maximum_intra_view{
       get_maximal_transform_size_intra_view_vertical(),

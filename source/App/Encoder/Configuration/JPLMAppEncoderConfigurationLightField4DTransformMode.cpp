@@ -280,6 +280,26 @@ void JPLMAppEncoderConfigurationLightField4DTransformMode::add_options() {
       {[this]() -> std::string { return "truncate"; }}});
 
 
+  this->add_cli_json_option({"--padding_computation", "-pc",
+      "Computation of the padding of Shen with interlacing: steps (padding, interlacing and N-point DCT) or composite (a single K x K matrix per size). Both give the same coefficients up to rounding.",
+      [this](const nlohmann::json &conf) -> std::optional<std::string> {
+        if (conf.contains("padding_computation")) {
+          return conf["padding_computation"].get<std::string>();
+        }
+        return std::nullopt;
+      },
+      [this](std::string arg) {
+        std::transform(arg.begin(), arg.end(), arg.begin(),
+            [](unsigned char c) { return std::tolower(c); });
+        if (arg != "steps" && arg != "composite") {
+          throw std::invalid_argument("--padding_computation must be steps or composite");
+        }
+        this->composite_padding = (arg == "composite");
+      },
+      this->current_hierarchy_level,
+      {[this]() -> std::string { return "steps"; }}});
+
+
   this->add_cli_json_option({"--lambda", "-l",
       "Lagrangian multiplier used in the RDO process of 4D Transform "
       "mode (floating point value).",

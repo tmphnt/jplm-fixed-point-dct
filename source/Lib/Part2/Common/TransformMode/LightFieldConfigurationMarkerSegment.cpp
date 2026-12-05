@@ -90,7 +90,7 @@ std::vector<std::byte> LightFieldConfigurationMarkerSegment::get_bytes() const {
   BinaryTools::append_big_endian_bytes(bytes, get_number_of_4d_blocks());
   BinaryTools::append_big_endian_bytes(bytes, block_dimension.as_tuple());
   BinaryTools::append_big_endian_bytes(bytes, max_bitplane);
-  bytes.push_back(std::byte{truncate});
+  bytes.push_back(std::byte{border_blocks_policy});
   return bytes;
 }
 
@@ -101,8 +101,8 @@ uint8_t LightFieldConfigurationMarkerSegment::get_max_bitdepth_at_channel(
 }
 
 
-bool LightFieldConfigurationMarkerSegment::get_truncate_flag() const {
-  return truncate;
+uint8_t LightFieldConfigurationMarkerSegment::get_border_blocks_policy() const {
+  return border_blocks_policy;
 }
 
 

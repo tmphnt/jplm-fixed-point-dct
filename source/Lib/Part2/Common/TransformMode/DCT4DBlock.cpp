@@ -71,7 +71,7 @@ DCT4DBlock::DCT4DBlock(const Block4D& block, double scaling_factor) : Transforme
 
   this->mult = gain * static_cast<double>(n);
 
-  do_4d_transform(block.mPixelData, 1.0/scaling_factor, coefficients, weights);
+  do_4d_transform(block.mPixelData, 1.0/scaling_factor, true, coefficients, weights);
 }
 
 
