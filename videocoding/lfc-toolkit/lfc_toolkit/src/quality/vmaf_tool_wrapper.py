@@ -1,4 +1,5 @@
 import os
+import platform
 import stat
 import subprocess
 
@@ -67,6 +68,13 @@ class VMAFMetrics(QualityToolWrapper):
         :return: None
         :rtype: None
         """
+        if platform.machine().lower() not in ("x86_64", "amd64"):
+            raise RuntimeError(
+                f"The official VMAF v{self.__vmaf_version} release binary is only available for x86-64, "
+                f"but this machine is {platform.machine()}. Build VMAF v{self.__vmaf_version} from source "
+                f"and place the 'vmaf' executable at {self.__vmaf_executable} (see README), "
+                "or use the Docker Compose option, which builds it automatically."
+            )
         vmaf_url = f"https://github.com/Netflix/vmaf/releases/download/v{self.__vmaf_version}/vmaf"
         os.makedirs(self.__vmaf_executable_path, exist_ok=True)
         r = requests.get(vmaf_url, stream=True)  # , verify=False)

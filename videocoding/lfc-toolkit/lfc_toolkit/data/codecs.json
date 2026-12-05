@@ -47,7 +47,9 @@
             "clear_log": true,
             "build_options": [
                 "-DCMAKE_BUILD_TYPE=Release",
-                "-DHIGH_BIT_DEPTH=ON"
+                "-DHIGH_BIT_DEPTH=ON",
+                "-DENABLE_ASSEMBLY=OFF",
+                "-DCMAKE_CXX_FLAGS=-ffp-contract=off"
             ],
             "force_building": true,
             "cmake_path": "../source",

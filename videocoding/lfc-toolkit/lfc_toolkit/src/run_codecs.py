@@ -9,6 +9,7 @@ Description:
 
 import importlib
 import os
+import platform
 import sys
 from pathlib import Path
 
@@ -47,6 +48,37 @@ def get_data_from_preffix(file_lines: List[str], preffix: str) -> str:
     return ""
 
 
+def get_build_options(codec_configuration: Dict) -> List[str]:
+    """Returns the build options for the codec, adding the x265 options needed for reproducibility.
+
+    The x265 SIMD kernels (NASM on x86, NEON/SVE on ARM) change the version string written in
+    the bitstream SEI, so the MD5 of the encoded files would depend on the machine. Since user
+    configurations replace the whole `build_options` list, the flag is enforced here.
+
+    On ARM64, x265 also detects the features of the build CPU and compiles all the C++ code with
+    a matching `-march` (e.g. `armv8.2-a+dotprod`), so the binary would depend on the machine
+    that built it. `CROSS_COMPILE_ARM64` skips that detection and targets the baseline ARMv8-A.
+    It must not be used on x86-64, where it changes the compiler flags.
+
+    :param codec_configuration: Codec-specific configuration
+    :type codec_configuration: Dict
+    :return: List of build options
+    :rtype: List[str]
+    """
+    build_options = list(codec_configuration.get("build_options", []))
+    if "x265" not in codec_configuration.get("repository", ""):
+        return build_options
+
+    if not any(option.startswith("-DENABLE_ASSEMBLY") for option in build_options):
+        build_options.append("-DENABLE_ASSEMBLY=OFF")
+
+    is_arm64 = platform.machine().lower() in ("arm64", "aarch64")
+    if is_arm64 and not any(option.startswith("-DCROSS_COMPILE_ARM64") for option in build_options):
+        build_options.append("-DCROSS_COMPILE_ARM64=ON")
+
+    return build_options
+
+
 def clone_and_build_repo(
     codec_configuration: Dict, global_configuration: Dict, fulldocker: Optional[bool] = None
 ) -> Optional[GitRepositoryClonerAndBuilder]:
@@ -78,7 +110,7 @@ def clone_and_build_repo(
         build_tool=codec_configuration.get("build_tool", "cmake"),
         build_path=codec_configuration.get("build_path", "build"),
         cmake_path=codec_configuration.get("cmake_path", ".."),
-        build_options=codec_configuration.get("build_options", []),
+        build_options=get_build_options(codec_configuration),
         use_docker_to_build=not fulldocker if fulldocker is not None else global_configuration["codecs"].get(
             "use-docker-for-build", False
         ),

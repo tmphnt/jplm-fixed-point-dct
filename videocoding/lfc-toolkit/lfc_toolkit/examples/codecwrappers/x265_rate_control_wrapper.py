@@ -23,6 +23,7 @@ X265_FIRST_PASS_COMMAND_TEMPLATE = """
 --tune {tune_metric}
 --output /dev/null
 --pass 1
+--no-asm
 --stats {stats_file}
 """
 
@@ -41,7 +42,8 @@ X265_SECOND_PASS_COMMAND_TEMPLATE = """
 --output {encoded_filename}
 --bitrate {bitrate}
 --pass 2
---log-level 4 
+--log-level 4
+--no-asm
 --csv {csv_filename}
 --stats {stats_file}
 """

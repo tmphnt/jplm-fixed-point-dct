@@ -12,7 +12,7 @@ The JPEG Pleno Light Field Coding Common Test Conditions Toolkit (JPEG Pleno LFC
   - Conversion to 10 bit is done to keep the files coherent with the other formats (PGX, PPM, and YUV).
 - The colour space for the PGX and YUV files is set to BT.709-6 Full range (FR).
 - Only supports 4:4:4 sampling.
-- Only Linux is supported.
+- Running the toolkit directly on the host (Options 2 and 3) is only supported on Linux. On macOS, including Apple Silicon, use [Option 1](#option-1-docker-compose-recommended).
 
 ## Installation & Setup
 
@@ -47,6 +47,12 @@ To allow full reproducibility, we compiled the main dependencies (gcc, python, f
 If Docker is not installed, follow the [installation guide](https://docs.docker.com/engine/install/ubuntu/) and the [post-installation steps](https://docs.docker.com/engine/install/linux-postinstall/).
 
 > :warning: The authors **highly suggest** the usage of Docker Compose. In order to run the scripts using this option, check the CLI command in **[CLI.md](CLI.md)**.
+
+#### macOS and ARM (Apple Silicon)
+
+On ARM machines (e.g., Macs with Apple Silicon), Docker builds a native `arm64` image. Netflix only releases the VMAF v2.2.1 binary for x86-64, so on ARM the `Dockerfile` builds VMAF v2.2.1 from source, at the same commit (`9451ff4`). Together with the x265 settings described in [x265 without assembly](#x265-without-assembly), the encoded files and quality metrics are identical to the ones obtained on x86-64.
+
+> :information_source: Alternatively, the x86-64 image can be built with `docker build --platform linux/amd64`. It runs through emulation, which is considerably slower.
 
 ### Option 2: UV
 
@@ -116,6 +122,19 @@ If needed, you can build codecs without Docker by setting the following in your 
 ```
 
 > :warning: This makes results dependent on your local GCC version. We recommend GCC 14.3.0 (same as the container). **You must report this deviation with your results.**
+
+### x265 without assembly
+
+x265 contains two versions of its most expensive functions: a portable C version and hand-written SIMD assembly versions (SSE/AVX on x86-64, compiled with NASM; NEON/SVE on ARM). x265 writes the build information and the detected CPU capabilities (`cpuid`) into the bitstream (SEI message), so the MD5 of the encoded files changes depending on whether the assembly is used and on which CPU the encoder runs.
+
+To keep the bitstreams identical across machines and architectures, the anchor x265 is always built and executed **without assembly**:
+
+- `-DENABLE_ASSEMBLY=OFF` is added to the build options. If a configuration file overrides `build_options` without setting `ENABLE_ASSEMBLY`, the toolkit adds it automatically.
+- `--no-asm` is passed to both encoding passes, which forces `cpuid=0`.
+- `-DCMAKE_CXX_FLAGS=-ffp-contract=off` prevents the compiler from fusing floating-point multiply-adds on ARM, keeping the rounding consistent with x86-64. It has no effect on x86-64.
+- On ARM64 only, the toolkit adds `-DCROSS_COMPILE_ARM64=ON`. Otherwise, x265 detects the features of the CPU that builds it and compiles all the code with a matching `-march` (e.g., `armv8.2-a+dotprod`), making the binary depend on the build machine. With this option, the code targets the baseline ARMv8-A on any ARM machine.
+
+Encoded files can be checked with `strings <file>.h265 | grep x265`: the build information must contain `[noasm]` and the options must contain `cpuid=0`.
 
 ---
 
